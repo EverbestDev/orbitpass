@@ -25,13 +25,13 @@ const resale = [
 export default function Home() {
   return (
     <>
-      <section className="band bg-sun text-sun-ink [--notch:var(--sun)]">
+      <section className="band bg-cream [--notch:var(--cream)]">
         <div className="wrap grid items-center gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div>
-            <p className="mb-4 inline-flex rounded-full bg-sun-ink px-3 py-1 text-sm font-semibold text-sun">
+            <p className="mb-4 inline-flex rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand">
               Live on Stellar testnet
             </p>
-            <h1 className="font-display text-[clamp(44px,8vw,88px)] leading-[0.98]">
+            <h1 className="font-display text-[clamp(38px,6.5vw,68px)] leading-[1.05]">
               Tickets you buy with your fingerprint.
             </h1>
             <p className="mt-5 max-w-[34rem] text-lg leading-relaxed">
@@ -39,7 +39,7 @@ export default function Home() {
               naira of gas, and every resale is capped at face value by the smart contract.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dashboard" className="btn bg-sun-ink text-sun">
+              <Link href="/dashboard" className="btn btn-brand">
                 Create an event
               </Link>
               <Link href="/e/1" className="btn btn-ghost">
@@ -68,7 +68,7 @@ export default function Home() {
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map((s, i) => (
               <li key={s.title} className="flex flex-col gap-3">
-                <span className="grid size-12 place-items-center rounded-full bg-sun font-display text-2xl text-sun-ink">
+                <span className="grid size-12 place-items-center rounded-full bg-brand-soft font-display text-2xl text-brand">
                   {i + 1}
                 </span>
                 <h3 className="text-xl font-bold">{s.title}</h3>
@@ -112,7 +112,7 @@ export default function Home() {
           <h2 className="max-w-[36rem] font-display text-[clamp(30px,4.5vw,46px)] leading-[1.05]">
             Selling tickets for your next event?
           </h2>
-          <Link href="/dashboard" className="btn btn-sun">
+          <Link href="/dashboard" className="btn btn-brand">
             Start selling in USDC
           </Link>
         </div>
