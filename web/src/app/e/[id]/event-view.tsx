@@ -204,7 +204,7 @@ function NotFound() {
       <div className="wrap">
         <h1 className="font-display text-5xl">Event not found</h1>
         <p className="mt-3 text-muted">This link may be wrong, or the event hasn&apos;t been created yet.</p>
-        <Link href="/dashboard" className="btn btn-ink mt-6">Create an event</Link>
+        <Link href="/dashboard/events#new" className="btn btn-ink mt-6">Create an event</Link>
       </div>
     </section>
   );

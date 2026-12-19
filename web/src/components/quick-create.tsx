@@ -12,7 +12,7 @@ export function QuickCreate() {
       className="glow-field mt-8 w-full max-w-[560px] text-left"
       onSubmit={(e) => {
         e.preventDefault();
-        router.push(`/dashboard${name.trim() ? `?name=${encodeURIComponent(name.trim())}` : ""}`);
+        router.push(`/dashboard/events${name.trim() ? `?name=${encodeURIComponent(name.trim())}` : ""}`);
       }}
     >
       <label htmlFor="quick-name" className="sr-only">Event name</label>

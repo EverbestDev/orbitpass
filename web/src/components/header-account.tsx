@@ -35,10 +35,13 @@ export function HeaderAccount() {
           <Link role="menuitem" href="/tickets" className="rounded-xl px-3 py-2.5 hover:bg-surface" onClick={() => setOpen(false)}>
             My tickets
           </Link>
+          <Link role="menuitem" href="/account" className="rounded-xl px-3 py-2.5 hover:bg-surface" onClick={() => setOpen(false)}>
+            Account
+          </Link>
           <Link role="menuitem" href="/dashboard" className="rounded-xl px-3 py-2.5 hover:bg-surface" onClick={() => setOpen(false)}>
             Organiser dashboard
           </Link>
-          <Link role="menuitem" href="/scan" className="rounded-xl px-3 py-2.5 hover:bg-surface" onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/dashboard/scan" className="rounded-xl px-3 py-2.5 hover:bg-surface" onClick={() => setOpen(false)}>
             Gate scanner
           </Link>
           <button
