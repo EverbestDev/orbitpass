@@ -93,7 +93,10 @@ export async function getEvent(eventId: number): Promise<OrbitEvent | null> {
 
 export async function getTicket(ticketId: bigint): Promise<Ticket | null> {
   const tx = await (await orbitpass()).get_ticket({ ticket_id: ticketId });
-  return tx.result.isOk() ? tx.result.unwrap() : null;
+  if (!tx.result.isOk()) return null;
+  const ticket = tx.result.unwrap();
+  // Option::None comes back as null; normalise so "not listed" is always undefined.
+  return { ...ticket, resale_ask: ticket.resale_ask ?? undefined };
 }
 
 export async function getUsdcBalance(address: string): Promise<bigint> {
