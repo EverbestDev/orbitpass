@@ -53,7 +53,7 @@ export default function ScanPage() {
       <section className="band">
         <div className="wrap max-w-[480px]">
           <h1 className="mb-6 font-display text-5xl">Gate scanner</h1>
-          <PasskeyPanel purpose="Sign in with the organiser account that created the event." />
+          <PasskeyPanel returning purpose="Sign in with the organiser account that created the event." />
         </div>
       </section>
     );

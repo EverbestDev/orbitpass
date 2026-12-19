@@ -51,7 +51,7 @@ export default function Dashboard() {
                 <CreateEvent onCreated={load} />
               </>
             ) : (
-              <PasskeyPanel purpose="Organisers sign in with a passkey too. Your sales land in this account." />
+              <PasskeyPanel returning purpose="Organisers sign in with a passkey too. Your sales land in this account." />
             )}
           </div>
 

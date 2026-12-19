@@ -37,7 +37,7 @@ export default function MyTickets() {
           <p className="mb-6 mt-2 text-muted">
             Lost the page or forgot to screenshot? Your tickets are saved to your pass. Sign in to see them.
           </p>
-          <PasskeyPanel purpose="Use the same Face ID or fingerprint you bought with." />
+          <PasskeyPanel returning purpose="Use the same Face ID or fingerprint you bought with." />
         </div>
       </section>
     );

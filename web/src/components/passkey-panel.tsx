@@ -18,9 +18,10 @@ export function FingerprintIcon({ className = "size-5" }: { className?: string }
   );
 }
 
-export function PasskeyPanel({ purpose }: { purpose: string }) {
+export function PasskeyPanel({ purpose, returning = false }: { purpose: string; returning?: boolean }) {
   const { status, busy, error, signIn, create } = useAccount();
   const [name, setName] = useState("");
+  const [creating, setCreating] = useState(!returning);
 
   if (status === "loading") {
     return <div className="h-40 animate-pulse rounded-3xl bg-surface" />;
@@ -40,24 +41,38 @@ export function PasskeyPanel({ purpose }: { purpose: string }) {
 
       <InAppBrowserNotice />
 
-      <label htmlFor="passkey-name" className="text-sm font-semibold">
-        Your name
-      </label>
-      <input
-        id="passkey-name"
-        className="field"
-        placeholder="e.g. Ada"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        autoComplete="name"
-      />
-      <button className="btn btn-brand" disabled={busy} onClick={() => create(name)}>
-        <FingerprintIcon />
-        {busy ? "Confirm on your phone…" : "Continue"}
-      </button>
-      <button className="btn btn-ghost" disabled={busy} onClick={signIn}>
-        I&apos;ve used OrbitPass before
-      </button>
+      {creating ? (
+        <>
+          <label htmlFor="passkey-name" className="text-sm font-semibold">
+            Your name
+          </label>
+          <input
+            id="passkey-name"
+            className="field"
+            placeholder="e.g. Ada"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+          />
+          <button className="btn btn-brand" disabled={busy} onClick={() => create(name)}>
+            <FingerprintIcon />
+            {busy ? "Confirm on your phone…" : "Continue"}
+          </button>
+          <button className="btn btn-ghost" disabled={busy} onClick={signIn}>
+            I&apos;ve used OrbitPass before
+          </button>
+        </>
+      ) : (
+        <>
+          <button className="btn btn-brand" disabled={busy} onClick={signIn}>
+            <FingerprintIcon />
+            {busy ? "Confirm on your phone…" : "Sign in with Face ID"}
+          </button>
+          <button className="btn btn-ghost" disabled={busy} onClick={() => setCreating(true)}>
+            New here? Create a pass
+          </button>
+        </>
+      )}
 
       {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
       <p className="text-xs text-muted">No app, no password. Your pass stays on this phone, secured by Face ID or fingerprint.</p>
