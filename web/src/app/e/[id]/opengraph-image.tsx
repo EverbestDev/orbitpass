@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#fdfcee", padding: 64, fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "linear-gradient(180deg,#f2fde4,#ffffff)", padding: 64, fontFamily: "sans-serif" }}>
         <div
           style={{
             flex: 1,
@@ -29,8 +29,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             boxShadow: "0 30px 60px -20px rgba(17,24,39,0.35)",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", padding: "44px 56px", background: "linear-gradient(135deg,#ba3d3d,#872121)", color: "#fff" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, opacity: 0.8, letterSpacing: 3 }}>
+          <div style={{ display: "flex", flexDirection: "column", padding: "44px 56px", background: "linear-gradient(135deg,#17181a,#0b0b0c)", color: "#fff" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#b6f04a", letterSpacing: 3 }}>
               <span>ORBITPASS</span>
               <span>ADMIT ONE</span>
             </div>
@@ -39,12 +39,12 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "36px 56px", flex: 1 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 72, fontWeight: 800, color: "#ba3d3d" }}>{`${price} USDC`}</div>
+              <div style={{ fontSize: 72, fontWeight: 800, color: "#0b0b0c" }}>{`${price} USDC`}</div>
               <div style={{ fontSize: 30, color: "#6b7280" }}>{naira}</div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontSize: 28, color: "#111827" }}>
               <div style={{ fontWeight: 700 }}>{left > 0 ? `${left} tickets left` : "Sold out"}</div>
-              <div style={{ color: "#6b7280" }}>Buy with your fingerprint</div>
+              <div style={{ color: "#6b7280" }}>Buy with Face ID or fingerprint</div>
             </div>
           </div>
         </div>
