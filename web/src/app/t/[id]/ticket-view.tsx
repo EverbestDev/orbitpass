@@ -81,7 +81,7 @@ export function TicketView({ id }: { id: string }) {
             date={formatDate(event.starts_at)}
             price={formatUsdc(ticket.face_price)}
             ticketNo={ticketId.toString().padStart(4, "0")}
-            holder={shortAddress(ticket.owner)}
+            holder={mine ? "You" : shortAddress(ticket.owner)}
             qrValue={ticketQr(ticketId)}
             status={status}
           />
