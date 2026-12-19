@@ -79,7 +79,7 @@ export function EventView({ eventId }: { eventId: number }) {
       <section className="band bg-cream border-b border-line">
         <div className="wrap grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
-            <p className="mb-3 inline-flex rounded-full bg-brand px-3 py-1 text-sm font-semibold text-white">
+            <p className="mb-3 inline-flex rounded-full bg-brand px-3 py-1 text-sm font-semibold text-ink">
               {started ? "Event started" : left > 0 ? `${left} tickets left` : "Sold out"}
             </p>
             <h1 className="font-display text-[clamp(34px,6vw,64px)] leading-[1.05] break-words">{event.name}</h1>
@@ -87,7 +87,7 @@ export function EventView({ eventId }: { eventId: number }) {
           </div>
           <div className="text-left md:text-right">
             <p className="text-sm text-muted">Price</p>
-            <p className="font-display text-6xl text-brand">{formatUsdc(event.price)}</p>
+            <p className="font-display text-6xl text-ink">{formatUsdc(event.price)}</p>
             <p className="text-sm text-muted">
               USDC · <Naira units={event.price} /> · fees covered
             </p>
