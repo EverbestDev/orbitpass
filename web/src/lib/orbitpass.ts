@@ -67,13 +67,20 @@ const clients = new Map<string, Promise<contract.Client & OrbitPassMethods>>();
 
 export function orbitpass(publicKey?: string) {
   const key = publicKey ?? "";
-  if (!clients.has(key)) clients.set(key, contract.Client.from<OrbitPassMethods>(opts(publicKey)));
+  if (!clients.has(key)) {
+    const created = contract.Client.from<OrbitPassMethods>(opts(publicKey));
+    created.catch(() => clients.delete(key));
+    clients.set(key, created);
+  }
   return clients.get(key)!;
 }
 
 let usdcClient: Promise<contract.Client & TokenMethods> | undefined;
 function usdc() {
-  usdcClient ??= contract.Client.from<TokenMethods>({ ...opts(), contractId: USDC_ID });
+  if (!usdcClient) {
+    usdcClient = contract.Client.from<TokenMethods>({ ...opts(), contractId: USDC_ID });
+    usdcClient.catch(() => (usdcClient = undefined));
+  }
   return usdcClient;
 }
 
