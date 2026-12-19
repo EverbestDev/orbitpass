@@ -24,8 +24,8 @@ export function TicketStub({ title, date, price, ticketNo, holder, qrValue, stat
       className={`relative w-full max-w-[420px] rotate-[-2deg] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${className}`}
     >
       <div className="overflow-hidden rounded-[28px] bg-white text-[#111827]">
-        <div className="bg-gradient-to-br from-[#ba3d3d] to-[#872121] px-6 pb-5 pt-6 text-white">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-white/75">
+        <div className="bg-gradient-to-br from-[#17181a] to-[#0b0b0c] px-6 pb-5 pt-6 text-white">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#b6f04a]">
             <span>OrbitPass</span>
             <span>Admit one</span>
           </div>
