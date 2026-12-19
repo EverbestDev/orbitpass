@@ -7,6 +7,7 @@ import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey
 import { errorMessage, listEvents, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, toUnits } from "@/lib/format";
 import { explorerTx } from "@/lib/config";
+import { Naira } from "@/components/naira";
 
 type Row = { id: number; event: OrbitEvent; checkedIn: number };
 
@@ -29,7 +30,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <section className="band bg-sun text-sun-ink">
+      <section className="band bg-cream">
         <div className="wrap">
           <h1 className="font-display text-[clamp(40px,6vw,64px)] leading-[1.02]">Sell tickets in USDC.</h1>
           <p className="mt-3 max-w-[38rem] text-lg">
@@ -87,7 +88,7 @@ function EventRow({ row }: { row: Row }) {
   const share = `🎟️ ${event.name} · tickets on OrbitPass: ${url}`;
 
   return (
-    <article className="rounded-3xl border-2 border-line p-5">
+    <article className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold">{event.name}</h3>
@@ -109,11 +110,11 @@ function EventRow({ row }: { row: Row }) {
         <Stat label="Checked in" value={`${checkedIn}`} />
       </div>
       <div className="mt-4 h-3 rounded-full bg-line" aria-label={`${soldPct}% sold`}>
-        <div className="h-3 rounded-full bg-sun" style={{ width: `${Math.max(soldPct, 2)}%` }} />
+        <div className="h-3 rounded-full bg-brand" style={{ width: `${Math.max(soldPct, 2)}%` }} />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <a className="btn btn-sun !min-h-[40px] text-sm" href={`https://wa.me/?text=${encodeURIComponent(share)}`}>
+        <a className="btn btn-brand !min-h-[40px] text-sm" href={`https://wa.me/?text=${encodeURIComponent(share)}`}>
           Share on WhatsApp
         </a>
         <button
@@ -178,7 +179,7 @@ function CreateEvent({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-3xl border-2 border-line p-5 sm:p-6">
+    <form onSubmit={submit} className="flex flex-col gap-4 card p-5 sm:p-6">
       <h2 className="font-display text-3xl">New event</h2>
       <Field id="ev-name" label="Event name">
         <input id="ev-name" className="field" required maxLength={60} placeholder="Ijebu Tech Meetup" value={form.name} onChange={set("name")} />
