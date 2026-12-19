@@ -1,7 +1,7 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
-    String,
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, BytesN,
+    ContractExecutable, Env, String,
 };
 
 const DAY_IN_LEDGERS: u32 = 17_280;
@@ -39,6 +39,7 @@ pub struct Ticket {
 
 #[contracttype]
 pub enum DataKey {
+    Admin,
     Usdc,
     EventCount,
     TicketCount,
@@ -94,6 +95,21 @@ pub struct Listed {
 }
 
 #[contractevent]
+pub struct SalesToggled {
+    #[topic]
+    pub event_id: u32,
+    pub open: bool,
+}
+
+#[contractevent]
+pub struct EventUpdated {
+    #[topic]
+    pub event_id: u32,
+    pub capacity: u32,
+    pub starts_at: u64,
+}
+
+#[contractevent]
 pub struct Resold {
     #[topic]
     pub ticket_id: u64,
@@ -107,8 +123,52 @@ pub struct OrbitPass;
 
 #[contractimpl]
 impl OrbitPass {
-    pub fn __constructor(env: Env, usdc: Address) {
+    pub fn __constructor(env: Env, admin: Address, usdc: Address) {
+        env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Usdc, &usdc);
+    }
+
+    pub fn upgrade(env: Env, new_wasm_hash: BytesN<32>) {
+        let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        admin.require_auth();
+        env.deployer().update_current_contract(ContractExecutable::Wasm(new_wasm_hash));
+    }
+
+    pub fn set_sales_open(env: Env, organizer: Address, event_id: u32, open: bool) -> Result<(), Error> {
+        organizer.require_auth();
+        let mut event = load_event(&env, event_id)?;
+        if event.organizer != organizer {
+            return Err(Error::NotOrganizer);
+        }
+        event.active = open;
+        save_event(&env, event_id, &event);
+        SalesToggled { event_id, open }.publish(&env);
+        Ok(())
+    }
+
+    // Price is fixed once tickets exist so earlier buyers and the resale cap stay fair.
+    pub fn update_event(
+        env: Env,
+        organizer: Address,
+        event_id: u32,
+        name: String,
+        capacity: u32,
+        starts_at: u64,
+    ) -> Result<(), Error> {
+        organizer.require_auth();
+        let mut event = load_event(&env, event_id)?;
+        if event.organizer != organizer {
+            return Err(Error::NotOrganizer);
+        }
+        if capacity == 0 || capacity < event.sold {
+            return Err(Error::InvalidCapacity);
+        }
+        event.name = name;
+        event.capacity = capacity;
+        event.starts_at = starts_at;
+        save_event(&env, event_id, &event);
+        EventUpdated { event_id, capacity, starts_at }.publish(&env);
+        Ok(())
     }
 
     pub fn create_event(
