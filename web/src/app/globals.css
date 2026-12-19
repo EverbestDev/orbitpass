@@ -51,6 +51,7 @@
   }
 }
 
+@layer components {
 .font-display {
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -103,6 +104,7 @@
   padding-inline: 1.4rem;
   border-radius: 999px;
   font-weight: 600;
+  white-space: nowrap;
   transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -154,6 +156,7 @@
   border-color: var(--brand-text);
   outline: none;
   box-shadow: 0 0 0 4px var(--brand-soft);
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
