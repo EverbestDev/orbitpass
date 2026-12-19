@@ -1,0 +1,321 @@
+#![no_std]
+use soroban_sdk::{
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
+    String,
+};
+
+const DAY_IN_LEDGERS: u32 = 17_280;
+const TTL_THRESHOLD: u32 = 30 * DAY_IN_LEDGERS;
+const TTL_EXTEND_TO: u32 = 120 * DAY_IN_LEDGERS;
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Event {
+    pub organizer: Address,
+    pub name: String,
+    pub price: i128,
+    pub capacity: u32,
+    pub sold: u32,
+    pub starts_at: u64,
+    pub active: bool,
+}
+
+#[contracttype]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TicketStatus {
+    Valid = 0,
+    Used = 1,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ticket {
+    pub event_id: u32,
+    pub owner: Address,
+    pub face_price: i128,
+    pub status: TicketStatus,
+    pub resale_ask: Option<i128>,
+}
+
+#[contracttype]
+pub enum DataKey {
+    Usdc,
+    EventCount,
+    TicketCount,
+    Event(u32),
+    Ticket(u64),
+}
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum Error {
+    EventNotFound = 1,
+    TicketNotFound = 2,
+    SoldOut = 3,
+    EventStarted = 4,
+    EventInactive = 5,
+    NotOrganizer = 6,
+    NotOwner = 7,
+    AlreadyUsed = 8,
+    AboveFaceValue = 9,
+    NotListed = 10,
+    InvalidPrice = 11,
+    InvalidCapacity = 12,
+}
+
+#[contractevent]
+pub struct EventCreated {
+    #[topic]
+    pub event_id: u32,
+    pub organizer: Address,
+}
+
+#[contractevent]
+pub struct Bought {
+    #[topic]
+    pub event_id: u32,
+    pub ticket_id: u64,
+    pub buyer: Address,
+}
+
+#[contractevent]
+pub struct CheckedIn {
+    #[topic]
+    pub event_id: u32,
+    pub ticket_id: u64,
+}
+
+#[contractevent]
+pub struct Listed {
+    #[topic]
+    pub ticket_id: u64,
+    pub ask: i128,
+}
+
+#[contractevent]
+pub struct Resold {
+    #[topic]
+    pub ticket_id: u64,
+    pub from: Address,
+    pub to: Address,
+    pub price: i128,
+}
+
+#[contract]
+pub struct OrbitPass;
+
+#[contractimpl]
+impl OrbitPass {
+    pub fn __constructor(env: Env, usdc: Address) {
+        env.storage().instance().set(&DataKey::Usdc, &usdc);
+    }
+
+    pub fn create_event(
+        env: Env,
+        organizer: Address,
+        name: String,
+        price: i128,
+        capacity: u32,
+        starts_at: u64,
+    ) -> Result<u32, Error> {
+        organizer.require_auth();
+        if price <= 0 {
+            return Err(Error::InvalidPrice);
+        }
+        if capacity == 0 {
+            return Err(Error::InvalidCapacity);
+        }
+
+        let event_id: u32 = env.storage().instance().get(&DataKey::EventCount).unwrap_or(0) + 1;
+        let event = Event {
+            organizer: organizer.clone(),
+            name,
+            price,
+            capacity,
+            sold: 0,
+            starts_at,
+            active: true,
+        };
+        save_event(&env, event_id, &event);
+        env.storage().instance().set(&DataKey::EventCount, &event_id);
+        bump_instance(&env);
+
+        EventCreated { event_id, organizer }.publish(&env);
+        Ok(event_id)
+    }
+
+    pub fn buy(env: Env, buyer: Address, event_id: u32) -> Result<u64, Error> {
+        buyer.require_auth();
+        let mut event = load_event(&env, event_id)?;
+        if !event.active {
+            return Err(Error::EventInactive);
+        }
+        if env.ledger().timestamp() >= event.starts_at {
+            return Err(Error::EventStarted);
+        }
+        if event.sold >= event.capacity {
+            return Err(Error::SoldOut);
+        }
+
+        usdc(&env).transfer(&buyer, &event.organizer, &event.price);
+
+        event.sold += 1;
+        save_event(&env, event_id, &event);
+
+        let ticket_id: u64 = env.storage().instance().get(&DataKey::TicketCount).unwrap_or(0) + 1;
+        let ticket = Ticket {
+            event_id,
+            owner: buyer.clone(),
+            face_price: event.price,
+            status: TicketStatus::Valid,
+            resale_ask: None,
+        };
+        save_ticket(&env, ticket_id, &ticket);
+        env.storage().instance().set(&DataKey::TicketCount, &ticket_id);
+        bump_instance(&env);
+
+        Bought { event_id, ticket_id, buyer }.publish(&env);
+        Ok(ticket_id)
+    }
+
+    pub fn check_in(env: Env, organizer: Address, ticket_id: u64) -> Result<(), Error> {
+        organizer.require_auth();
+        let mut ticket = load_ticket(&env, ticket_id)?;
+        let event = load_event(&env, ticket.event_id)?;
+        if event.organizer != organizer {
+            return Err(Error::NotOrganizer);
+        }
+        if ticket.status == TicketStatus::Used {
+            return Err(Error::AlreadyUsed);
+        }
+
+        ticket.status = TicketStatus::Used;
+        ticket.resale_ask = None;
+        save_ticket(&env, ticket_id, &ticket);
+
+        CheckedIn { event_id: ticket.event_id, ticket_id }.publish(&env);
+        Ok(())
+    }
+
+    pub fn list_resale(env: Env, owner: Address, ticket_id: u64, ask: i128) -> Result<(), Error> {
+        owner.require_auth();
+        let mut ticket = load_ticket(&env, ticket_id)?;
+        if ticket.owner != owner {
+            return Err(Error::NotOwner);
+        }
+        if ticket.status == TicketStatus::Used {
+            return Err(Error::AlreadyUsed);
+        }
+        if ask <= 0 {
+            return Err(Error::InvalidPrice);
+        }
+        // Anti-tout rule: a resale can never cost more than the original ticket.
+        if ask > ticket.face_price {
+            return Err(Error::AboveFaceValue);
+        }
+        ensure_not_started(&env, ticket.event_id)?;
+
+        ticket.resale_ask = Some(ask);
+        save_ticket(&env, ticket_id, &ticket);
+
+        Listed { ticket_id, ask }.publish(&env);
+        Ok(())
+    }
+
+    pub fn cancel_resale(env: Env, owner: Address, ticket_id: u64) -> Result<(), Error> {
+        owner.require_auth();
+        let mut ticket = load_ticket(&env, ticket_id)?;
+        if ticket.owner != owner {
+            return Err(Error::NotOwner);
+        }
+        if ticket.resale_ask.is_none() {
+            return Err(Error::NotListed);
+        }
+
+        ticket.resale_ask = None;
+        save_ticket(&env, ticket_id, &ticket);
+        Ok(())
+    }
+
+    pub fn buy_resale(env: Env, buyer: Address, ticket_id: u64) -> Result<(), Error> {
+        buyer.require_auth();
+        let mut ticket = load_ticket(&env, ticket_id)?;
+        let ask = ticket.resale_ask.ok_or(Error::NotListed)?;
+        if ticket.status == TicketStatus::Used {
+            return Err(Error::AlreadyUsed);
+        }
+        ensure_not_started(&env, ticket.event_id)?;
+
+        let seller = ticket.owner.clone();
+        usdc(&env).transfer(&buyer, &seller, &ask);
+
+        ticket.owner = buyer.clone();
+        ticket.resale_ask = None;
+        save_ticket(&env, ticket_id, &ticket);
+
+        Resold { ticket_id, from: seller, to: buyer, price: ask }.publish(&env);
+        Ok(())
+    }
+
+    pub fn get_event(env: Env, event_id: u32) -> Result<Event, Error> {
+        load_event(&env, event_id)
+    }
+
+    pub fn get_ticket(env: Env, ticket_id: u64) -> Result<Ticket, Error> {
+        load_ticket(&env, ticket_id)
+    }
+
+    pub fn event_count(env: Env) -> u32 {
+        env.storage().instance().get(&DataKey::EventCount).unwrap_or(0)
+    }
+
+    pub fn ticket_count(env: Env) -> u64 {
+        env.storage().instance().get(&DataKey::TicketCount).unwrap_or(0)
+    }
+}
+
+fn usdc(env: &Env) -> token::Client<'_> {
+    let address: Address = env.storage().instance().get(&DataKey::Usdc).unwrap();
+    token::Client::new(env, &address)
+}
+
+fn load_event(env: &Env, event_id: u32) -> Result<Event, Error> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::Event(event_id))
+        .ok_or(Error::EventNotFound)
+}
+
+fn load_ticket(env: &Env, ticket_id: u64) -> Result<Ticket, Error> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::Ticket(ticket_id))
+        .ok_or(Error::TicketNotFound)
+}
+
+fn save_event(env: &Env, event_id: u32, event: &Event) {
+    let key = DataKey::Event(event_id);
+    env.storage().persistent().set(&key, event);
+    env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+fn save_ticket(env: &Env, ticket_id: u64, ticket: &Ticket) {
+    let key = DataKey::Ticket(ticket_id);
+    env.storage().persistent().set(&key, ticket);
+    env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+fn bump_instance(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+fn ensure_not_started(env: &Env, event_id: u32) -> Result<(), Error> {
+    let event = load_event(env, event_id)?;
+    if env.ledger().timestamp() >= event.starts_at {
+        return Err(Error::EventStarted);
+    }
+    Ok(())
+}
+
+mod test;
