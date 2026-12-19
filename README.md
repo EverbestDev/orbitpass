@@ -4,6 +4,8 @@
 
 OrbitPass is event ticketing on Stellar built for how events actually sell in Nigeria: a link shared on WhatsApp, a price in naira, and fans who will never install a crypto wallet. Fans pay in USDC with a passkey, OrbitPass sponsors the network fee, tickets live on-chain in the fan's own smart account, and resale is **capped at face value by the contract**.
 
+**Live demo: [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** · try an event: [orbitpass-jade.vercel.app/e/1](https://orbitpass-jade.vercel.app/e/1)
+
 > Built for **Stellar Hacks: Full Orbit** (Dec 2026). Runs on **Stellar testnet**.
 
 <p>
