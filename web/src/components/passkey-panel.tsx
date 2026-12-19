@@ -51,18 +51,16 @@ export function PasskeyPanel({ purpose }: { purpose: string }) {
         onChange={(e) => setName(e.target.value)}
         autoComplete="name"
       />
-      <button className="btn btn-ink" disabled={busy} onClick={() => create(name)}>
+      <button className="btn btn-brand" disabled={busy} onClick={() => create(name)}>
         <FingerprintIcon />
-        {busy ? "Check your device…" : "Create my pass"}
+        {busy ? "Confirm on your phone…" : "Continue"}
       </button>
       <button className="btn btn-ghost" disabled={busy} onClick={signIn}>
-        I already have one
+        I&apos;ve used OrbitPass before
       </button>
 
       {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
-      <p className="text-xs text-muted">
-        Your passkey stays on your device. OrbitPass creates a Stellar smart account for it and covers the network fee.
-      </p>
+      <p className="text-xs text-muted">No app, no password. Your pass stays on this phone, secured by Face ID or fingerprint.</p>
     </div>
   );
 }
