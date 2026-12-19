@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.0.2", "*.trycloudflare.com"],
+  allowedDevOrigins: ["192.168.0.2", "192.168.0.4", "*.trycloudflare.com"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
