@@ -4,16 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
-import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
+import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
 import { errorMessage, getEvent, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, shortAddress } from "@/lib/format";
-import { Naira } from "@/components/naira";
+import { nairaFromUnits, useNgnRate } from "@/components/naira";
 
 type Listing = { id: bigint; ask: bigint; owner: string };
 
 export function EventView({ eventId }: { eventId: number }) {
   const router = useRouter();
-  const { address, status, balance, refreshBalance } = useAccount();
+  const { address, status, balance, refreshBalance, signOut } = useAccount();
+  const rate = useNgnRate();
   const [event, setEvent] = useState<OrbitEvent | null | undefined>(undefined);
   const [listings, setListings] = useState<Listing[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -52,8 +53,20 @@ export function EventView({ eventId }: { eventId: number }) {
     }
   }
 
+  // Testnet only: quietly add free test USDC so fans never see a top-up step.
+  async function ensureFunds(amount: bigint) {
+    if (balance !== null && balance >= amount) return;
+    const res = await fetch("/api/faucet", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ to: address }),
+    });
+    if (!res.ok && res.status !== 429) throw new Error((await res.json()).error ?? "Couldn't add test money");
+  }
+
   const buy = () =>
     act("buy", async (client) => {
+      await ensureFunds(event!.price);
       const tx = await client.buy({ buyer: address!, event_id: eventId });
       const hash = await (await import("@/lib/passkey")).submit(tx);
       return (await returnValue<bigint>(hash)) ?? 0n;
@@ -61,6 +74,7 @@ export function EventView({ eventId }: { eventId: number }) {
 
   const buyResale = (l: Listing) =>
     act(`resale-${l.id}`, async (client) => {
+      await ensureFunds(l.ask);
       const tx = await client.buy_resale({ buyer: address!, ticket_id: l.id });
       await (await import("@/lib/passkey")).submit(tx);
       return l.id;
@@ -72,7 +86,7 @@ export function EventView({ eventId }: { eventId: number }) {
   const left = event.capacity - event.sold;
   const started = Number(event.starts_at) * 1000 <= now;
   const soldPct = Math.round((event.sold / event.capacity) * 100);
-  const short = balance !== null && balance < event.price;
+  const naira = rate ? nairaFromUnits(event.price, rate) : null;
 
   return (
     <>
@@ -86,10 +100,10 @@ export function EventView({ eventId }: { eventId: number }) {
             <p className="mt-4 text-lg text-muted">{formatDate(event.starts_at)}</p>
           </div>
           <div className="text-left md:text-right">
-            <p className="text-sm text-muted">Price</p>
-            <p className="font-display text-6xl text-ink">{formatUsdc(event.price)}</p>
+            <p className="text-sm text-muted">Ticket price</p>
+            <p className="font-display text-6xl text-ink">{naira ?? formatUsdc(event.price)}</p>
             <p className="text-sm text-muted">
-              USDC · <Naira units={event.price} /> · fees covered
+              {naira ? `${formatUsdc(event.price)} USDC · ` : ""}no extra fees
             </p>
           </div>
         </div>
@@ -149,13 +163,21 @@ export function EventView({ eventId }: { eventId: number }) {
               <PasskeyPanel purpose="Create a pass to buy this ticket. Takes about 10 seconds." />
             ) : (
               <div className="flex flex-col gap-4 card p-5 sm:p-6">
-                <AccountChip />
-                <button className="btn btn-brand !min-h-[56px] text-lg" disabled={!!busy || started || left <= 0 || short} onClick={buy}>
+                <div>
+                  <p className="font-display text-2xl">Get your ticket</p>
+                  <p className="text-sm text-muted">One tap, then confirm with Face ID or fingerprint.</p>
+                </div>
+                <button className="btn btn-brand !min-h-[56px] text-lg" disabled={!!busy || started || left <= 0} onClick={buy}>
                   <FingerprintIcon className="size-6" />
-                  {busy === "buy" ? "Confirm with Face ID or fingerprint…" : `Buy for ${formatUsdc(event.price)}`}
+                  {busy === "buy" ? "Confirm on your phone…" : `Get ticket · ${naira ?? formatUsdc(event.price)}`}
                 </button>
-                {short && <p className="text-sm text-muted">You need {formatUsdc(event.price)} USDC. Use “Get 100 test USDC” above.</p>}
                 {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
+                <p className="text-xs text-muted">
+                  Test mode: free test money is added for you automatically.{" "}
+                  <button className="underline underline-offset-2 hover:text-ink" onClick={signOut}>
+                    Not you? Sign out
+                  </button>
+                </p>
               </div>
             )}
           </aside>
