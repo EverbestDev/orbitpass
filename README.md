@@ -1,128 +1,166 @@
-# OrbitPass 🎟️
+# OrbitPass
 
-**Buy a concert ticket with your fingerprint. No crypto wallet, no seed phrase, no fees, and no touts.**
+**Event tickets fans buy with Face ID. No wallet app, no seed phrase, no network fees, and no touts.**
 
-OrbitPass is event ticketing on Stellar. Fans pay in USDC with a passkey (fingerprint or Face ID), the organiser covers the network fees, tickets are checked in on-chain, and resale is **capped at face value by the smart contract**.
+OrbitPass is event ticketing on Stellar built for how events actually sell in Nigeria: a link shared on WhatsApp, a price in naira, and fans who will never install a crypto wallet. Fans pay in USDC with a passkey, OrbitPass sponsors the network fee, tickets live on-chain in the fan's own smart account, and resale is **capped at face value by the contract**.
 
 > Built for **Stellar Hacks: Full Orbit** (Dec 2026). Runs on **Stellar testnet**.
 
-<!-- TODO: hero screenshot or GIF of the purchase flow -->
+<p>
+  <img src="docs/screenshots/01-landing.jpg" width="200" alt="Landing page">
+  <img src="docs/screenshots/03-event-checkout.jpg" width="200" alt="Event page with Face ID checkout">
+  <img src="docs/screenshots/04-ticket.jpg" width="200" alt="Ticket with QR">
+  <img src="docs/screenshots/07-dashboard.jpg" width="200" alt="Organiser dashboard">
+</p>
 
 ---
 
 ## The problem
-Event organisers in Nigeria lose sales to failed card payments, FX costs and chargebacks. Fans get scammed with fake tickets, and touts resell at 3–5x face value. Fans abroad often can't pay at all. Crypto could fix the payments, but most fans will never install a wallet or write down a seed phrase.
+Organisers in Nigeria lose sales to failed card payments, FX costs and chargebacks. Fans get scammed with fake tickets, and touts resell at several times face value. Fans abroad often can't pay at all. Crypto could fix the payments, but most fans will not install a wallet, write down a seed phrase or buy gas.
 
-## Who it's for
-- **Organisers** of concerts, tech meetups and campus events who share ticket links on WhatsApp and X
-- **Fans**, including those abroad, who want to pay quickly and get a ticket that can't be faked
+## What OrbitPass does
+| For fans | For organisers |
+|---|---|
+| Sign up and pay with **Face ID or fingerprint** (passkey smart account) | Create an event in a minute, priced in **₦ or USDC** |
+| **No fees**: OrbitPass sponsors every transaction | Share a link that previews as a **ticket card on WhatsApp** |
+| Ticket is **owned on-chain**; recover it any time from **My tickets** | Get paid in USDC **the moment** a ticket sells |
+| Resell if plans change, **never above face value** | Pause or resume sales, edit details, watch a **live activity feed** |
+| Show a QR at the gate | **Scan tickets** with the phone camera; each ticket works once |
 
 ## How it works
-1. The organiser creates an event (name, price in USDC, capacity, date) and shares the link.
-2. A fan taps **Buy with fingerprint**. A passkey smart account is created, USDC is paid, and the ticket is recorded on-chain. The organiser pays the fee through OpenZeppelin Channels, so the fan needs **no XLM**.
-3. The fan gets a QR ticket.
-4. At the gate, the organiser scans it and the contract marks it **Used**, so it can't be used twice.
-5. If a fan can't attend, they can resell the ticket, **but never above face value**. The contract rejects it with `AboveFaceValue`.
+```
+Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, submits──▶ Stellar testnet
+                                     │ only sponsors wallet creation           │
+                                     │ and calls to the OrbitPass contract     ▼
+                                                                    OrbitPass contract (Soroban)
+                                                                    ├─ events, tickets, check-in
+                                                                    ├─ resale capped at face value
+                                                                    └─ USDC via the Stellar Asset Contract
+```
+1. The fan taps **Get ticket** and confirms with Face ID. The [Smart Account Kit](https://github.com/stellar/smart-account-kit) creates an OpenZeppelin smart account secured by their passkey.
+2. The signed call goes to OrbitPass's own relay route, which wraps it in a transaction paid by a sponsor account and submits it. The relay refuses anything except wallet creation and OrbitPass calls.
+3. The contract moves USDC from the fan to the organiser and records the ticket under the fan's account.
+4. At the gate, the organiser scans the QR and the contract marks the ticket **Used**, so a copied QR can't get in twice.
+5. Resale listings above face value fail on-chain with `AboveFaceValue`.
 
-## What's new on Stellar here
-| Stellar 2026 feature | How OrbitPass uses it |
+## Stellar features used
+| Feature | Where |
 |---|---|
-| Smart accounts and passkeys (Smart Account Kit, Protocol 27 delegated auth) | Fans sign up with a fingerprint, with no seed phrase |
-| Sponsored fees (OpenZeppelin Relayer, Stellar Channels) | Fans never need XLM |
-| USDC through the Stellar Asset Contract | Stable pricing and instant settlement to the organiser |
-| Soroban contract | Ticket ownership, check-in and the resale cap, all verifiable on-chain |
+| Smart accounts + passkeys (Smart Account Kit, Protocol 27 delegated auth) | Fan and organiser sign-in, every signature |
+| Fee sponsorship (self-hosted relay, sponsor pays) | `web/src/app/api/relay/route.ts` |
+| USDC through the Stellar Asset Contract | Ticket payments and resale payouts |
+| Soroban contract with typed errors and events | `contracts/orbitpass` |
+| Contract events read over RPC `getEvents` | Live activity feed on the dashboard |
+| Contract upgrade (`update_current_contract`) | Admin-only `upgrade`, so fixes keep all events and tickets |
 
 ## On-chain proof (testnet)
-<!-- TODO: fill in with your own transactions after deploying -->
-| Item | Value |
+| Item | Link |
 |---|---|
-| OrbitPass contract ID | `C...` |
-| Event created | tx `...` |
-| Ticket bought with a passkey (fee sponsored) | tx `...` |
-| Check-in | tx `...` |
-| Resale at face value | tx `...` |
+| OrbitPass contract | [`CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO`](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO) |
+| Event created | [`956994…effaa`](https://stellar.expert/explorer/testnet/tx/956994647395d081794079c27783934e9263d34fdd7a5d3adad221762eaeffaa) |
+| Ticket bought in USDC, organiser paid | [`8c3c6f…696e0`](https://stellar.expert/explorer/testnet/tx/8c3c6fa23f7df7b554b5adf487b51efd37a9aa23725c0f061a7e72f29b4696e0) |
+| Resale listed at $20 (face value $25) | [`55324b…cdaaf`](https://stellar.expert/explorer/testnet/tx/55324b8f29e4599ff504d0dfe3c5b101180a519aed581ed12cf30abaee1cdaaf) |
+| Resale at $30 rejected | Simulation fails with `Error(Contract, #9)` (`AboveFaceValue`), see test `resale_above_face_value_is_rejected` |
+| Passkey wallet + Face ID purchase, fee sponsored | <!-- TODO: add tx after phone retest on this contract --> |
+| Gate check-in | <!-- TODO --> |
 
-## Live demo
-<!-- TODO -->
-- App: https://...
-- Video (under 2 min): https://...
+## How OrbitPass compares
+Ticketing on Stellar has been explored before, for example [StellarTickets](https://github.com/StellarTickets/blockchain), [StellarSeat](https://github.com/Stellar-Soroban/stellar-seat) and the [Entry•X](https://dev.to/josectoscano/entryx-decentralized-ticketing-platform-3ak1) challenge winner, and Fewticket brings USDC ticket payments to Nigerian events. Those projects ask fans to connect a wallet such as Freighter. OrbitPass's difference is that a fan never sees a wallet: **passkey sign-in, sponsored fees, naira-first prices and WhatsApp-ready links**, while ownership, check-in and the resale cap stay enforced on-chain.
 
 ---
 
-## How to run
+## Run it locally
 
 ### Prerequisites
-- Node 22.12 or later, pnpm
-- Rust with the `wasm32v1-none` target, and Stellar CLI 30.0.1 (only needed to rebuild or redeploy the contract)
-- A free Channels testnet API key: https://channels.openzeppelin.com/testnet/gen
+- Node 22.12+ and pnpm
+- For the contract only: Rust with the `wasm32v1-none` target and Stellar CLI 30
 
 ### Web app
 ```bash
 git clone https://github.com/EverbestDev/orbitpass && cd orbitpass/web
-cp .env.example .env.local
+cp .env.example .env.local      # set TREASURY_SECRET to a funded testnet key
 pnpm install
-pnpm dev
+pnpm dev                        # http://localhost:3000
+```
+Passkeys need HTTPS or `localhost`. To try it on a phone, expose port 3000 over HTTPS (for example `cloudflared tunnel --url http://localhost:3000`) and set `NEXT_PUBLIC_SITE_URL` to that address.
+
+The sponsor account in `TREASURY_SECRET` pays fees and funds the test USDC faucet. Create one with:
+```bash
+stellar keys generate treasury --network testnet --fund
+stellar tx new change-trust --source treasury --network testnet \
+  --line USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+stellar tx new path-payment-strict-send --source treasury --network testnet \
+  --send-asset native --send-amount 20000000000 --destination $(stellar keys address treasury) \
+  --dest-asset USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 --dest-min 1
+stellar keys show treasury       # paste into TREASURY_SECRET
 ```
 
 ### Contract
 ```bash
-cargo test
+cargo test                      # 13 tests
 stellar contract build
-```
-
-### Deploy your own copy (optional)
-```bash
-stellar keys generate organizer --network testnet --fund
 stellar contract deploy --wasm target/wasm32v1-none/release/orbitpass.wasm \
-  --source organizer --network testnet -- --usdc <USDC_CONTRACT_ID>
+  --source admin --network testnet -- --admin admin \
+  --usdc CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
 ```
 
 ### Environment variables (`web/.env.local`)
-| Name | Where it's used | Example |
+| Name | Used by | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_RPC_URL` | browser | `https://soroban-testnet.stellar.org` |
-| `NEXT_PUBLIC_NETWORK_PASSPHRASE` | browser | `Test SDF Network ; September 2015` |
-| `NEXT_PUBLIC_ORBITPASS_CONTRACT_ID` | browser | `C...` |
-| `NEXT_PUBLIC_USDC_CONTRACT_ID` | browser | `C...` |
-| `CHANNELS_API_KEY` | **server only** | from the Channels key generator |
-
-No secrets are committed. `.env.example` contains placeholders only.
+| `NEXT_PUBLIC_RPC_URL` | browser + server | `https://soroban-testnet.stellar.org` |
+| `NEXT_PUBLIC_NETWORK_PASSPHRASE` | browser + server | `Test SDF Network ; September 2015` |
+| `NEXT_PUBLIC_ORBITPASS_CONTRACT_ID` | browser + server | defaults to the deployed contract |
+| `NEXT_PUBLIC_USDC_CONTRACT_ID` | browser + server | Circle testnet USDC (SAC) |
+| `NEXT_PUBLIC_SITE_URL` | server | absolute base for link previews |
+| `TREASURY_SECRET` | **server only** | testnet fee sponsor; never commit, never use a mainnet key |
 
 ---
 
 ## Project structure
 ```
-contracts/orbitpass/   Soroban contract (Rust) and tests
-web/                   Next.js app (event page, ticket, dashboard, scanner)
+contracts/orbitpass/        Soroban contract and tests
+web/src/app/                Next.js pages: landing, event, ticket, my tickets, sign-in, dashboard, scanner
+web/src/app/api/relay/      Fee sponsor relay (allowlisted)
+web/src/app/api/faucet/     Test USDC faucet (testnet only, rate limited)
+web/src/app/api/rate/       USD to NGN rate for naira prices
+web/src/lib/                Contract client, passkey kit setup, activity reader
 ```
 
 ## Contract API
 | Function | Signer | Purpose |
 |---|---|---|
-| `create_event(organizer, name, price, capacity, starts_at)` | organizer | Create an event and return its id |
+| `create_event(organizer, name, price, capacity, starts_at)` | organizer | Create an event, returns its id |
 | `buy(buyer, event_id)` | buyer | Pay USDC to the organiser and receive a ticket |
-| `check_in(organizer, ticket_id)` | organizer | Mark a ticket as used at the gate |
-| `list_resale(owner, ticket_id, ask)` | owner | List for resale; `ask` must be at or below face value |
-| `cancel_resale(owner, ticket_id)` | owner | Remove a resale listing |
+| `check_in(organizer, ticket_id)` | organizer | Mark a ticket used at the gate |
+| `set_sales_open(organizer, event_id, open)` | organizer | Pause or resume sales |
+| `update_event(organizer, event_id, name, capacity, starts_at)` | organizer | Edit details; price stays fixed, capacity can't drop below sold |
+| `list_resale(owner, ticket_id, ask)` | owner | List for resale at or below face value |
+| `cancel_resale(owner, ticket_id)` | owner | Remove a listing |
 | `buy_resale(buyer, ticket_id)` | buyer | Pay the seller and take ownership |
+| `upgrade(new_wasm_hash)` | admin | Upgrade code while keeping state |
 | `get_event`, `get_ticket`, `event_count`, `ticket_count` | none | Reads |
 
 ## Status
-<!-- Update before submitting. Anything judges can't confirm counts as not done. -->
 | Feature | Status |
 |---|---|
-| Contract: events, purchase, check-in, capped resale, 10 tests | ✅ |
-| Web: event page, purchase, QR ticket, scanner | 🚧 |
-| Passkey purchase with sponsored fees | 🚧 |
+| Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade; 13 tests | Working |
+| Face ID sign-up and purchase with sponsored fees | Working (tested on a phone) |
+| Naira prices (live USD to NGN rate) | Working (display and organiser input; on-chain price is USDC) |
+| WhatsApp link preview card | Working (generated per event) |
+| My tickets recovery, organiser dashboard, live feed, gate scanner | Working |
+| Test USDC | Faucet tops fans up automatically on testnet |
 
-## Security notes
-- **Testnet only.** The smart-account kits haven't completed a public audit yet.
-- The Channels API key stays on the server.
+### Known limits
+- Testnet only. The smart-account kit has not completed a public audit yet.
+- Fees are sponsored by one OrbitPass account and submitted one at a time, which is enough for a demo but not for a large event.
+- The naira rate comes from a public FX API and is shown for convenience; settlement is in USDC.
+- Face ID doesn't work inside WhatsApp's in-app browser; OrbitPass detects it and asks the fan to open Chrome or Safari.
 
 ## Roadmap
-- A rotating QR code signed by the fan's passkey, against screenshot fraud
-- Card and naira on-ramps; Circle CCTP so fans abroad can pay from any chain
-- Mainnet pilot with a Lagos or Ijebu Ode event organiser
+- A rotating, signed QR so a ticket screenshot is useless before the gate
+- Naira on-ramp through a Stellar anchor
+- Pay from any chain with Circle CCTP
+- Mainnet pilot with an event organiser in Lagos or Ijebu Ode
 
 ## Built by
 **Usamah Abidemi** (EverbestDev), full-stack developer, Ijebu Ode, Nigeria
