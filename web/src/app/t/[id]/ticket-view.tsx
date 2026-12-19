@@ -5,8 +5,10 @@ import type { contract } from "@stellar/stellar-sdk";
 import { useCallback, useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon } from "@/components/passkey-panel";
+import { Buffer } from "buffer";
 import { TicketStub } from "@/components/ticket-stub";
-import { errorMessage, getEvent, getTicket, orbitpass, TicketStatus, ticketQr, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
+import { devicePublicKey, useLiveQr } from "@/components/use-live-qr";
+import { errorMessage, getEvent, getTicket, orbitpass, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, shortAddress, toUnits } from "@/lib/format";
 
 async function fetchTicket(ticketId: bigint): Promise<{ ticket: Ticket; event: OrbitEvent } | null> {
@@ -24,6 +26,15 @@ export function TicketView({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => fetchTicket(ticketId).then(setData), [ticketId]);
+  const canGoLive =
+    !!data && address === data.ticket.owner && data.ticket.status === TicketStatus.Valid && data.ticket.resale_ask === undefined;
+  const { qr, recheck } = useLiveQr(ticketId, canGoLive);
+
+  async function turnOnLiveQr() {
+    const key = Buffer.from(await devicePublicKey());
+    await run((c) => c.set_gate_key({ owner: address!, ticket_id: ticketId, key }));
+    recheck();
+  }
 
   useEffect(() => {
     let active = true;
@@ -82,7 +93,7 @@ export function TicketView({ id }: { id: string }) {
             price={formatUsdc(ticket.face_price)}
             ticketNo={ticketId.toString().padStart(4, "0")}
             holder={mine ? "You" : shortAddress(ticket.owner)}
-            qrValue={ticketQr(ticketId)}
+            qrValue={qr.code}
             status={status}
           />
         </div>
@@ -95,9 +106,38 @@ export function TicketView({ id }: { id: string }) {
             {used
               ? "This ticket was checked in at the gate and can't be used again."
               : mine
-                ? "Show this QR at the gate. Keep the page open or screenshot it, but only the first scan gets in."
+                ? "Show this QR at the gate."
                 : `This ticket belongs to ${shortAddress(ticket.owner)}.`}
           </p>
+
+          {mine && qr.state === "live" && (
+            <div className="flex items-center gap-3 rounded-2xl bg-brand-soft p-4 text-sm">
+              <span className="relative flex size-2.5 shrink-0">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-[#7cc81e]" />
+              </span>
+              <p>
+                <span className="font-semibold">Live QR is on.</span> It refreshes in {qr.secondsLeft}s, so a screenshot
+                stops working within a minute. Only this phone can show it.
+              </p>
+            </div>
+          )}
+          {mine && (qr.state === "off" || qr.state === "elsewhere") && (
+            <div className="card flex flex-col gap-3 p-5">
+              <p className="font-bold">
+                {qr.state === "off" ? "Protect this ticket from screenshots" : "Your live QR is on another phone"}
+              </p>
+              <p className="text-sm text-muted">
+                {qr.state === "off"
+                  ? "Turn on a live QR that changes every 10 seconds and only works from this phone. Takes one Face ID tap."
+                  : "Move it to this phone. The old phone's QR stops working straight away."}
+              </p>
+              <button className="btn btn-brand" disabled={busy} onClick={turnOnLiveQr}>
+                <FingerprintIcon />
+                {busy ? "Confirm with Face ID or fingerprint…" : qr.state === "off" ? "Turn on live QR" : "Move live QR here"}
+              </button>
+            </div>
+          )}
           <Link href={`/e/${ticket.event_id}`} className="w-fit font-semibold underline underline-offset-4">
             View event page
           </Link>
