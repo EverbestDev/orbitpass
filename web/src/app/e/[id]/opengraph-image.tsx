@@ -1,0 +1,55 @@
+import { ImageResponse } from "next/og";
+import { getEventForMeta } from "@/lib/event-meta";
+import { formatDate, formatUsdc } from "@/lib/format";
+import { getNgnRate } from "@/lib/rate";
+
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+export const alt = "OrbitPass event ticket";
+
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const event = await getEventForMeta(Number((await params).id));
+  const rate = await getNgnRate();
+  const name = event?.name ?? "Event not found";
+  const price = event ? formatUsdc(event.price) : "";
+  const naira = event && rate ? `about NGN ${Math.round((Number(event.price) / 1e7) * rate.ngnPerUsd).toLocaleString("en-NG")}` : "";
+  const left = event ? event.capacity - event.sold : 0;
+
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#fdfcee", padding: 64, fontFamily: "sans-serif" }}>
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            borderRadius: 40,
+            overflow: "hidden",
+            background: "#ffffff",
+            boxShadow: "0 30px 60px -20px rgba(17,24,39,0.35)",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", padding: "44px 56px", background: "linear-gradient(135deg,#ba3d3d,#872121)", color: "#fff" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, opacity: 0.8, letterSpacing: 3 }}>
+              <span>ORBITPASS</span>
+              <span>ADMIT ONE</span>
+            </div>
+            <div style={{ fontSize: name.length > 28 ? 64 : 80, fontWeight: 800, lineHeight: 1.05, marginTop: 18 }}>{name}</div>
+            <div style={{ fontSize: 30, marginTop: 14, opacity: 0.85 }}>{event ? formatDate(event.starts_at) : ""}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "36px 56px", flex: 1 }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ fontSize: 72, fontWeight: 800, color: "#ba3d3d" }}>{`${price} USDC`}</div>
+              <div style={{ fontSize: 30, color: "#6b7280" }}>{naira}</div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", fontSize: 28, color: "#111827" }}>
+              <div style={{ fontWeight: 700 }}>{left > 0 ? `${left} tickets left` : "Sold out"}</div>
+              <div style={{ color: "#6b7280" }}>Buy with your fingerprint</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+    size,
+  );
+}
