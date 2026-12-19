@@ -34,7 +34,7 @@ export default function Dashboard() {
         <div className="wrap">
           <h1 className="font-display text-[clamp(40px,6vw,64px)] leading-[1.02]">Sell tickets in USDC.</h1>
           <p className="mt-3 max-w-[38rem] text-lg">
-            Create an event, share the link, get paid instantly on Stellar. Fans buy with a fingerprint, and resale is
+            Create an event, share the link, get paid instantly on Stellar. Fans buy with Face ID or a fingerprint, and resale is
             capped at your price.
           </p>
         </div>
@@ -142,7 +142,12 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function CreateEvent({ onCreated }: { onCreated: () => void }) {
   const { address } = useAccount();
-  const [form, setForm] = useState({ name: "", price: "15000", capacity: "100", date: "" });
+  const [form, setForm] = useState(() => ({
+    name: new URLSearchParams(window.location.search).get("name") ?? "",
+    price: "15000",
+    capacity: "100",
+    date: "",
+  }));
   const [currency, setCurrency] = useState<"NGN" | "USDC">("NGN");
   const rate = useNgnRate();
   const usdcPrice =
