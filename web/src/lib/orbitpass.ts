@@ -1,3 +1,4 @@
+import { Buffer } from "buffer";
 import { contract, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { CONTRACT_ID, NETWORK_PASSPHRASE, RPC_URL, USDC_ID } from "./config";
 
@@ -28,6 +29,9 @@ interface OrbitPassMethods {
   create_event(a: { organizer: string; name: string; price: bigint; capacity: number; starts_at: bigint }): Tx<R<number>>;
   buy(a: { buyer: string; event_id: number }): Tx<R<bigint>>;
   check_in(a: { organizer: string; ticket_id: bigint }): Tx<R<void>>;
+  check_in_signed(a: { organizer: string; ticket_id: bigint; issued_at: bigint; signature: Buffer }): Tx<R<void>>;
+  set_gate_key(a: { owner: string; ticket_id: bigint; key: Buffer }): Tx<R<void>>;
+  get_gate_key(a: { ticket_id: bigint }): Tx<Buffer | undefined>;
   set_sales_open(a: { organizer: string; event_id: number; open: boolean }): Tx<R<void>>;
   update_event(a: { organizer: string; event_id: number; name: string; capacity: number; starts_at: bigint }): Tx<R<void>>;
   list_resale(a: { owner: string; ticket_id: bigint; ask: bigint }): Tx<R<void>>;
@@ -56,6 +60,8 @@ export const ERRORS: Record<number, string> = {
   10: "This ticket isn't listed for resale",
   11: "Enter a valid price",
   12: "Capacity must be at least 1",
+  13: "This ticket is screenshot-protected. Ask the holder to open their live QR",
+  14: "This QR has expired. Ask the holder to show the live one on their phone",
 };
 
 const opts = (publicKey?: string): contract.ClientOptions => ({
@@ -141,8 +147,19 @@ export function errorMessage(err: unknown): string {
 
 export const ticketQr = (ticketId: bigint | number) => `orbitpass:${CONTRACT_ID}:${ticketId}`;
 
-export function parseTicketQr(value: string): bigint | null {
-  const [scheme, contractId, id] = value.trim().split(":");
+export type ScannedTicket = { ticketId: bigint; signed?: { issuedAt: bigint; signature: Buffer } };
+
+export function parseTicketQr(value: string): ScannedTicket | null {
+  const [scheme, contractId, id, issuedAt, sig] = value.trim().split(":");
   if (scheme !== "orbitpass" || contractId !== CONTRACT_ID || !/^\d+$/.test(id ?? "")) return null;
-  return BigInt(id);
+  const ticketId = BigInt(id);
+  if (!issuedAt || !sig) return { ticketId };
+  if (!/^\d+$/.test(issuedAt)) return null;
+  const signature = Buffer.from(sig.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+  return signature.length === 64 ? { ticketId, signed: { issuedAt: BigInt(issuedAt), signature } } : null;
+}
+
+export async function getGateKey(ticketId: bigint): Promise<Uint8Array | undefined> {
+  const key = (await (await orbitpass()).get_gate_key({ ticket_id: ticketId })).result;
+  return key ? new Uint8Array(key) : undefined;
 }
