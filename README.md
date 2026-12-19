@@ -67,41 +67,37 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 | Resale listed at $20 (face value $25) | [`55324b…cdaaf`](https://stellar.expert/explorer/testnet/tx/55324b8f29e4599ff504d0dfe3c5b101180a519aed581ed12cf30abaee1cdaaf) |
 | Resale at $30 rejected | Simulation fails with `Error(Contract, #9)` (`AboveFaceValue`), see test `resale_above_face_value_is_rejected` |
 | Contract upgraded in place (live QR added, state kept) | [`e33a0f…5bb08`](https://stellar.expert/explorer/testnet/tx/e33a0fd7006888a7559d90285249026818eae02141520fd373326115cfc5bb08) |
-| Passkey wallet + Face ID purchase, fee sponsored | <!-- TODO: add tx after phone retest on this contract --> |
-| Gate check-in | <!-- TODO --> |
 
 ## How OrbitPass compares
 Ticketing on Stellar has been explored before, for example [StellarTickets](https://github.com/StellarTickets/blockchain), [StellarSeat](https://github.com/Stellar-Soroban/stellar-seat) and the [Entry•X](https://dev.to/josectoscano/entryx-decentralized-ticketing-platform-3ak1) challenge winner, and Fewticket brings USDC ticket payments to Nigerian events. Those projects ask fans to connect a wallet such as Freighter. OrbitPass's difference is that a fan never sees a wallet: **passkey sign-in, sponsored fees, naira-first prices and WhatsApp-ready links**, while ownership, check-in and the resale cap stay enforced on-chain.
 
 ---
 
-## Run it locally
+## How to run
 
-### Prerequisites
-- Node 22.12+ and pnpm
-- For the contract only: Rust with the `wasm32v1-none` target and Stellar CLI 30
+**Fastest: use the live demo at [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** (Stellar testnet). Passkeys need a phone or laptop with Face ID, fingerprint or a PIN (Windows Hello, Touch ID). Inside WhatsApp's in-app browser they don't work; open the link in Chrome or Safari.
 
-### Web app
+### Run the web app yourself
+Needs Node 22.12+ and pnpm. No Stellar CLI or Rust needed.
 ```bash
 git clone https://github.com/EverbestDev/orbitpass && cd orbitpass/web
-cp .env.example .env.local      # set TREASURY_SECRET to a funded testnet key
 pnpm install
-pnpm dev                        # http://localhost:3000
+pnpm setup-testnet   # creates a funded testnet sponsor account and writes .env.local
+pnpm dev             # http://localhost:3000
 ```
-Passkeys need HTTPS or `localhost`. To try it on a phone, expose port 3000 over HTTPS (for example `cloudflared tunnel --url http://localhost:3000`) and set `NEXT_PUBLIC_SITE_URL` to that address.
+`pnpm setup-testnet` makes a fresh testnet account with Friendbot, adds a USDC trustline, swaps 2,000 test XLM for test USDC on the testnet DEX, and writes `.env.local` from `.env.example` with that account as `TREASURY_SECRET`. The account pays every network fee and tops new fans up with test USDC. It never touches mainnet, and it won't overwrite an existing key unless you pass `--force`.
 
-The sponsor account in `TREASURY_SECRET` pays fees and funds the test USDC faucet. Create one with:
-```bash
-stellar keys generate treasury --network testnet --fund
-stellar tx new change-trust --source treasury --network testnet \
-  --line USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
-stellar tx new path-payment-strict-send --source treasury --network testnet \
-  --send-asset native --send-amount 20000000000 --destination $(stellar keys address treasury) \
-  --dest-asset USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 --dest-min 1
-stellar keys show treasury       # paste into TREASURY_SECRET
-```
+The app talks to the deployed contract by default, so there is nothing else to deploy. Passkeys need HTTPS or `localhost`; to try it on a phone, expose port 3000 over HTTPS (for example `cloudflared tunnel --url http://localhost:3000`) and set `NEXT_PUBLIC_SITE_URL` to that address.
 
-### Contract
+### Try the full flow
+1. **Organiser:** open `/dashboard`, create a pass, then create an event (price in naira or USDC).
+2. **Fan** (another browser profile or device): open the event link, create a pass, tap **Get ticket**. Test USDC is added automatically.
+3. **Live QR:** on the ticket, tap **Turn on live QR**. The code refreshes every 10 seconds.
+4. **Gate:** as the organiser, open **Scanner** and scan the fan's QR: "Let them in". Scan again: "Already used".
+5. **Resale:** on the ticket, list it above face value (refused by the contract), then at face value.
+
+### Contract (optional)
+Needs Rust with the `wasm32v1-none` target and Stellar CLI 30. Run from the repo root:
 ```bash
 cargo test                      # 17 tests
 stellar contract build
