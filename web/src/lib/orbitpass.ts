@@ -130,7 +130,7 @@ export function errorMessage(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
   const code = text.match(/Error\(Contract, #(\d+)\)/)?.[1];
   if (code && ERRORS[Number(code)]) return ERRORS[Number(code)];
-  if (/NotAllowedError|AbortError|cancel/i.test(text)) return "Fingerprint prompt was cancelled";
+  if (/NotAllowedError|AbortError|cancel/i.test(text)) return "Face ID or fingerprint prompt was cancelled";
   return text.length > 160 ? `${text.slice(0, 160)}…` : text;
 }
 

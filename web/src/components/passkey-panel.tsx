@@ -29,11 +29,11 @@ export function PasskeyPanel({ purpose }: { purpose: string }) {
   return (
     <div className="flex flex-col gap-4 card p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
+        <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand-text">
           <FingerprintIcon className="size-6" />
         </span>
         <div>
-          <p className="font-bold">Continue with your fingerprint</p>
+          <p className="font-bold">Continue with Face ID or fingerprint</p>
           <p className="text-sm text-muted">{purpose}</p>
         </div>
       </div>
