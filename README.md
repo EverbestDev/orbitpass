@@ -25,7 +25,7 @@ Organisers in Nigeria lose sales to failed card payments, FX costs and chargebac
 | **No fees**: OrbitPass sponsors every transaction | Share a link that previews as a **ticket card on WhatsApp** |
 | Ticket is **owned on-chain**; recover it any time from **My tickets** | Get paid in USDC **the moment** a ticket sells |
 | Resell if plans change, **never above face value** | Pause or resume sales, edit details, watch a **live activity feed** |
-| Show a QR at the gate | **Scan tickets** with the phone camera; each ticket works once |
+| **Live QR** that refreshes every 10 seconds, so screenshots are useless | **Scan tickets** with the phone camera; the contract verifies each code |
 
 ## How it works
 ```
@@ -40,8 +40,10 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 1. The fan taps **Get ticket** and confirms with Face ID. The [Smart Account Kit](https://github.com/stellar/smart-account-kit) creates an OpenZeppelin smart account secured by their passkey.
 2. The signed call goes to OrbitPass's own relay route, which wraps it in a transaction paid by a sponsor account and submits it. The relay refuses anything except wallet creation and OrbitPass calls.
 3. The contract moves USDC from the fan to the organiser and records the ticket under the fan's account.
-4. At the gate, the organiser scans the QR and the contract marks the ticket **Used**, so a copied QR can't get in twice.
-5. Resale listings above face value fail on-chain with `AboveFaceValue`.
+4. **Screenshot-proof QR.** With one Face ID tap, the fan's phone registers a device key on-chain (`set_gate_key`). The private half never leaves the phone. The ticket QR then changes every 10 seconds, each code signed with that key and a timestamp.
+5. At the gate, `check_in_signed` verifies the Ed25519 signature **inside the contract** and rejects codes older than 60 seconds or signed by any other device, then marks the ticket **Used**. A screenshot shared with a friend or a tout stops working within a minute.
+6. Reselling a ticket clears the seller's device key, so only the new owner's phone can produce codes.
+7. Resale listings above face value fail on-chain with `AboveFaceValue`.
 
 ## Stellar features used
 | Feature | Where |
@@ -51,7 +53,8 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 | USDC through the Stellar Asset Contract | Ticket payments and resale payouts |
 | Soroban contract with typed errors and events | `contracts/orbitpass` |
 | Contract events read over RPC `getEvents` | Live activity feed on the dashboard |
-| Contract upgrade (`update_current_contract`) | Admin-only `upgrade`, so fixes keep all events and tickets |
+| Ed25519 verification in Soroban (`env.crypto().ed25519_verify`) | Live QR codes checked on-chain at the gate |
+| Contract upgrade (`update_current_contract`) | Admin-only `upgrade`; the live QR feature shipped this way with all events and tickets kept |
 
 ## On-chain proof (testnet)
 | Item | Link |
@@ -61,6 +64,7 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 | Ticket bought in USDC, organiser paid | [`8c3c6f…696e0`](https://stellar.expert/explorer/testnet/tx/8c3c6fa23f7df7b554b5adf487b51efd37a9aa23725c0f061a7e72f29b4696e0) |
 | Resale listed at $20 (face value $25) | [`55324b…cdaaf`](https://stellar.expert/explorer/testnet/tx/55324b8f29e4599ff504d0dfe3c5b101180a519aed581ed12cf30abaee1cdaaf) |
 | Resale at $30 rejected | Simulation fails with `Error(Contract, #9)` (`AboveFaceValue`), see test `resale_above_face_value_is_rejected` |
+| Contract upgraded in place (live QR added, state kept) | [`e33a0f…5bb08`](https://stellar.expert/explorer/testnet/tx/e33a0fd7006888a7559d90285249026818eae02141520fd373326115cfc5bb08) |
 | Passkey wallet + Face ID purchase, fee sponsored | <!-- TODO: add tx after phone retest on this contract --> |
 | Gate check-in | <!-- TODO --> |
 
@@ -97,7 +101,7 @@ stellar keys show treasury       # paste into TREASURY_SECRET
 
 ### Contract
 ```bash
-cargo test                      # 13 tests
+cargo test                      # 17 tests
 stellar contract build
 stellar contract deploy --wasm target/wasm32v1-none/release/orbitpass.wasm \
   --source admin --network testnet -- --admin admin \
@@ -131,7 +135,9 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 |---|---|---|
 | `create_event(organizer, name, price, capacity, starts_at)` | organizer | Create an event, returns its id |
 | `buy(buyer, event_id)` | buyer | Pay USDC to the organiser and receive a ticket |
-| `check_in(organizer, ticket_id)` | organizer | Mark a ticket used at the gate |
+| `check_in(organizer, ticket_id)` | organizer | Mark a ticket used (only for tickets without a live QR) |
+| `set_gate_key(owner, ticket_id, key)` | owner | Register the phone's Ed25519 key for the live QR |
+| `check_in_signed(organizer, ticket_id, issued_at, signature)` | organizer | Verify a live QR on-chain, then mark the ticket used |
 | `set_sales_open(organizer, event_id, open)` | organizer | Pause or resume sales |
 | `update_event(organizer, event_id, name, capacity, starts_at)` | organizer | Edit details; price stays fixed, capacity can't drop below sold |
 | `list_resale(owner, ticket_id, ask)` | owner | List for resale at or below face value |
@@ -143,7 +149,8 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 ## Status
 | Feature | Status |
 |---|---|
-| Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade; 13 tests | Working |
+| Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade, live QR; 17 tests | Working |
+| Live, screenshot-proof QR verified on-chain | Working in tests and on testnet; phone test pending |
 | Face ID sign-up and purchase with sponsored fees | Working (tested on a phone) |
 | Naira prices (live USD to NGN rate) | Working (display and organiser input; on-chain price is USDC) |
 | WhatsApp link preview card | Working (generated per event) |
@@ -157,7 +164,7 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 - Face ID doesn't work inside WhatsApp's in-app browser; OrbitPass detects it and asks the fan to open Chrome or Safari.
 
 ## Roadmap
-- A rotating, signed QR so a ticket screenshot is useless before the gate
+- Offline gate mode: verify live QR signatures on the scanner and sync check-ins when the network returns
 - Naira on-ramp through a Stellar anchor
 - Pay from any chain with Circle CCTP
 - Mainnet pilot with an event organiser in Lagos or Ijebu Ode
