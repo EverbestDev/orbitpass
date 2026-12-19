@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { AccountChip, PasskeyPanel } from "@/components/passkey-panel";
-import { errorMessage, getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus } from "@/lib/orbitpass";
+import { errorMessage, getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus, type ScannedTicket } from "@/lib/orbitpass";
 import { shortAddress } from "@/lib/format";
 
 const Scanner = dynamic(() => import("@yudiel/react-qr-scanner").then((m) => m.Scanner), { ssr: false });
@@ -12,7 +12,7 @@ const Scanner = dynamic(() => import("@yudiel/react-qr-scanner").then((m) => m.S
 type Verdict =
   | { kind: "idle" }
   | { kind: "checking" }
-  | { kind: "ok"; ticketId: bigint; event: string; owner: string }
+  | { kind: "ok"; ticketId: bigint; event: string; owner: string; live: boolean }
   | { kind: "bad"; title: string; detail: string };
 
 export default function ScanPage() {
@@ -20,7 +20,7 @@ export default function ScanPage() {
   const [verdict, setVerdict] = useState<Verdict>({ kind: "idle" });
   const [manual, setManual] = useState("");
 
-  async function checkIn(ticketId: bigint) {
+  async function checkIn({ ticketId, signed }: ScannedTicket) {
     setVerdict({ kind: "checking" });
     try {
       const ticket = await getTicket(ticketId);
@@ -34,8 +34,16 @@ export default function ScanPage() {
       }
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
-      await passkey.submit(await client.check_in({ organizer: address!, ticket_id: ticketId }));
-      setVerdict({ kind: "ok", ticketId, event: event.name, owner: ticket.owner });
+      const tx = signed
+        ? await client.check_in_signed({
+            organizer: address!,
+            ticket_id: ticketId,
+            issued_at: signed.issuedAt,
+            signature: signed.signature,
+          })
+        : await client.check_in({ organizer: address!, ticket_id: ticketId });
+      await passkey.submit(tx);
+      setVerdict({ kind: "ok", ticketId, event: event.name, owner: ticket.owner, live: !!signed });
     } catch (err) {
       setVerdict({ kind: "bad", title: "Couldn't check in", detail: errorMessage(err) });
     }
@@ -43,9 +51,9 @@ export default function ScanPage() {
 
   function onCode(raw: string) {
     if (verdict.kind === "checking") return;
-    const id = parseTicketQr(raw);
-    if (id === null) return setVerdict({ kind: "bad", title: "Not an OrbitPass QR", detail: "This code isn't a ticket for this contract." });
-    checkIn(id);
+    const scanned = parseTicketQr(raw);
+    if (!scanned) return setVerdict({ kind: "bad", title: "Not an OrbitPass QR", detail: "This code isn't a ticket for this contract." });
+    checkIn(scanned);
   }
 
   if (status !== "ready") {
@@ -79,7 +87,7 @@ export default function ScanPage() {
             className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (/^\d+$/.test(manual)) checkIn(BigInt(manual));
+              if (/^\d+$/.test(manual)) checkIn({ ticketId: BigInt(manual) });
             }}
           >
             <label htmlFor="manual" className="sr-only">Ticket number</label>
@@ -100,7 +108,9 @@ export default function ScanPage() {
             <>
               <p className="font-display text-6xl">Let them in</p>
               <p className="text-lg">Ticket #{verdict.ticketId.toString()} · {verdict.event}</p>
-              <p className="text-sm opacity-90">Holder {shortAddress(verdict.owner)} · marked used on Stellar</p>
+              <p className="text-sm opacity-90">
+                Holder {shortAddress(verdict.owner)} · {verdict.live ? "live QR verified" : "marked used"} on Stellar
+              </p>
             </>
           )}
           {verdict.kind === "bad" && (
