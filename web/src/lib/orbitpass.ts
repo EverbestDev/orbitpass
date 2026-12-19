@@ -28,6 +28,8 @@ interface OrbitPassMethods {
   create_event(a: { organizer: string; name: string; price: bigint; capacity: number; starts_at: bigint }): Tx<R<number>>;
   buy(a: { buyer: string; event_id: number }): Tx<R<bigint>>;
   check_in(a: { organizer: string; ticket_id: bigint }): Tx<R<void>>;
+  set_sales_open(a: { organizer: string; event_id: number; open: boolean }): Tx<R<void>>;
+  update_event(a: { organizer: string; event_id: number; name: string; capacity: number; starts_at: bigint }): Tx<R<void>>;
   list_resale(a: { owner: string; ticket_id: bigint; ask: bigint }): Tx<R<void>>;
   cancel_resale(a: { owner: string; ticket_id: bigint }): Tx<R<void>>;
   buy_resale(a: { buyer: string; ticket_id: bigint }): Tx<R<void>>;

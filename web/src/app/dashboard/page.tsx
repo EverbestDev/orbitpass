@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { contract } from "@stellar/stellar-sdk";
 import { useCallback, useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
@@ -8,6 +9,7 @@ import { errorMessage, listEvents, listTickets, orbitpass, returnValue, TicketSt
 import { formatDate, formatUsdc, toUnits } from "@/lib/format";
 import { explorerTx } from "@/lib/config";
 import { Naira, useNgnRate } from "@/components/naira";
+import { ActivityFeed } from "@/components/activity-feed";
 
 type Row = { id: number; event: OrbitEvent; checkedIn: number };
 
@@ -61,8 +63,13 @@ export default function Dashboard() {
               <p className="mt-3 text-muted">No events yet. Create your first one and share the link.</p>
             )}
             <div className="mt-4 flex flex-col gap-4">
-              {rows?.map((r) => <EventRow key={r.id} row={r} />)}
+              {rows?.map((r) => <EventRow key={r.id} row={r} onChanged={load} />)}
             </div>
+            {rows && rows.length > 0 && (
+              <div className="mt-6">
+                <ActivityFeed eventIds={rows.map((r) => r.id)} names={new Map(rows.map((r) => [r.id, r.event.name]))} />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -80,9 +87,28 @@ async function fetchRows(address: string): Promise<Row[]> {
     }));
 }
 
-function EventRow({ row }: { row: Row }) {
+function EventRow({ row, onChanged }: { row: Row; onChanged: () => void }) {
   const { id, event, checkedIn } = row;
+  const { address } = useAccount();
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(label: string, build: (c: Awaited<ReturnType<typeof orbitpass>>) => Promise<contract.AssembledTransaction<unknown>>) {
+    setBusy(label);
+    setError(null);
+    try {
+      const passkey = await import("@/lib/passkey");
+      await passkey.submit(await build(await orbitpass(passkey.simulationSource())));
+      setEditing(false);
+      onChanged();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  }
   const url = typeof window === "undefined" ? `/e/${id}` : `${window.location.origin}/e/${id}`;
   const soldPct = Math.round((event.sold / event.capacity) * 100);
   const share = `🎟️ ${event.name} · tickets on OrbitPass: ${url}`;
@@ -91,6 +117,11 @@ function EventRow({ row }: { row: Row }) {
     <article className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
+          <span
+            className={`mb-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${event.active ? "bg-brand text-ink" : "bg-surface text-muted"}`}
+          >
+            {event.active ? "On sale" : "Sales paused"}
+          </span>
           <h3 className="text-xl font-bold">{event.name}</h3>
           <p className="text-sm text-muted">
             {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
@@ -126,8 +157,74 @@ function EventRow({ row }: { row: Row }) {
         >
           {copied ? "Link copied" : "Copy link"}
         </button>
+        <button
+          className="btn btn-ghost !min-h-[40px] text-sm"
+          disabled={!!busy}
+          onClick={() => send("toggle", (c) => c.set_sales_open({ organizer: address!, event_id: id, open: !event.active }))}
+        >
+          {busy === "toggle" ? "Confirm…" : event.active ? "Pause sales" : "Resume sales"}
+        </button>
+        <button className="btn btn-ghost !min-h-[40px] text-sm" onClick={() => setEditing(!editing)}>
+          {editing ? "Close" : "Edit"}
+        </button>
       </div>
+
+      {editing && (
+        <EditEvent
+          event={event}
+          busy={busy === "edit"}
+          onSave={(name, capacity, startsAt) =>
+            send("edit", (c) => c.update_event({ organizer: address!, event_id: id, name, capacity, starts_at: startsAt }))
+          }
+        />
+      )}
+      {error && <p className="mt-3 rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
     </article>
+  );
+}
+
+function toLocalInput(unix: bigint) {
+  const d = new Date(Number(unix) * 1000);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function EditEvent({
+  event,
+  busy,
+  onSave,
+}: {
+  event: OrbitEvent;
+  busy: boolean;
+  onSave: (name: string, capacity: number, startsAt: bigint) => void;
+}) {
+  const [name, setName] = useState(event.name);
+  const [capacity, setCapacity] = useState(String(event.capacity));
+  const [date, setDate] = useState(() => toLocalInput(event.starts_at));
+
+  return (
+    <form
+      className="mt-5 flex flex-col gap-3 rounded-2xl bg-surface p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(name.trim(), Number(capacity), BigInt(Math.floor(new Date(date).getTime() / 1000)));
+      }}
+    >
+      <Field id={`edit-name-${event.name}`} label="Event name">
+        <input id={`edit-name-${event.name}`} className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field id={`edit-cap-${event.name}`} label={`Capacity (min ${event.sold})`}>
+          <input id={`edit-cap-${event.name}`} className="field" type="number" min={Math.max(event.sold, 1)} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+        </Field>
+        <Field id={`edit-date-${event.name}`} label="Starts">
+          <input id={`edit-date-${event.name}`} className="field" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} />
+        </Field>
+      </div>
+      <p className="text-xs text-muted">The price can&apos;t change after launch, so early buyers and resale caps stay fair.</p>
+      <button className="btn btn-ink" disabled={busy}>
+        {busy ? "Confirm with Face ID or fingerprint…" : "Save changes"}
+      </button>
+    </form>
   );
 }
 
