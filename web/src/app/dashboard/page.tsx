@@ -232,7 +232,7 @@ function CreateEvent({ onCreated }: { onCreated: () => void }) {
       </Field>
       <button className="btn btn-ink" disabled={busy}>
         <FingerprintIcon />
-        {busy ? "Confirm with your fingerprint…" : "Create event"}
+        {busy ? "Confirm with Face ID or fingerprint…" : "Create event"}
       </button>
       {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
       {done && (

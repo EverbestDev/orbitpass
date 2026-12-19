@@ -124,7 +124,7 @@ export function TicketView({ id }: { id: string }) {
                     onClick={() => run((c) => c.list_resale({ owner: address!, ticket_id: ticketId, ask: toUnits(ask || "0") }))}
                   >
                     <FingerprintIcon />
-                    {busy ? "Confirm with your fingerprint…" : "List for resale"}
+                    {busy ? "Confirm with Face ID or fingerprint…" : "List for resale"}
                   </button>
                 </>
               )}

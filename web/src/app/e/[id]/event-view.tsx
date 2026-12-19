@@ -152,7 +152,7 @@ export function EventView({ eventId }: { eventId: number }) {
                 <AccountChip />
                 <button className="btn btn-brand !min-h-[56px] text-lg" disabled={!!busy || started || left <= 0 || short} onClick={buy}>
                   <FingerprintIcon className="size-6" />
-                  {busy === "buy" ? "Confirm with your fingerprint…" : `Buy for ${formatUsdc(event.price)}`}
+                  {busy === "buy" ? "Confirm with Face ID or fingerprint…" : `Buy for ${formatUsdc(event.price)}`}
                 </button>
                 {short && <p className="text-sm text-muted">You need {formatUsdc(event.price)} USDC. Use “Get 100 test USDC” above.</p>}
                 {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
