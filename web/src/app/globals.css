@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #121212);
+  --surface: light-dark(#f6f5f0, #1c1c1c);
+  --ink: light-dark(#121212, #f5f5f2);
+  --muted: light-dark(#55534c, #a9a7a0);
+  --line: light-dark(#e3e1d8, #2c2c2c);
+  --sun: #ffc21a;
+  --sun-ink: #121212;
+  --volt: light-dark(#2448f0, #6f8bff);
+  --ok: #0f9d58;
+  --bad: #e5372b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
+  --color-volt: var(--volt);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+}
+
+* {
+  min-width: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 3px solid var(--volt);
+  outline-offset: 2px;
+}
+
+.band {
+  padding-block: clamp(28px, 5vw, 72px);
+  padding-inline: max(5vw, 16px);
+}
+
+.wrap {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-inline: 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn-sun {
+  background: var(--sun);
+  color: var(--sun-ink);
+}
+
+.btn-ghost {
+  border: 2px solid currentColor;
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 16px;
+}
+
+.field:focus {
+  border-color: var(--volt);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
