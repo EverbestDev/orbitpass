@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { contract } from "@stellar/stellar-sdk";
-import { use, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon } from "@/components/passkey-panel";
 import { TicketStub } from "@/components/ticket-stub";
@@ -15,8 +15,8 @@ async function fetchTicket(ticketId: bigint): Promise<{ ticket: Ticket; event: O
   return ticket && event ? { ticket, event } : null;
 }
 
-export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
-  const ticketId = BigInt(use(params).id);
+export function TicketView({ id }: { id: string }) {
+  const ticketId = BigInt(id);
   const { address } = useAccount();
   const [data, setData] = useState<{ ticket: Ticket; event: OrbitEvent } | null | undefined>(undefined);
   const [ask, setAsk] = useState("");
@@ -73,7 +73,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
   const status = used ? "used" : listed ? "listed" : "valid";
 
   return (
-    <section className="band flex-1 bg-sun text-sun-ink [--notch:var(--sun)]">
+    <section className="band flex-1 bg-cream [--notch:var(--cream)]">
       <div className="wrap grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex justify-center pt-2">
           <TicketStub
@@ -103,7 +103,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
           </Link>
 
           {mine && !used && (
-            <div className="flex flex-col gap-3 rounded-3xl bg-sun-ink p-5 text-sun">
+            <div className="card flex flex-col gap-3 p-5">
               <p className="font-bold">Can&apos;t make it?</p>
               {listed ? (
                 <>
@@ -117,9 +117,9 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
                   <label htmlFor="ask" className="text-sm opacity-90">
                     Resale price in USDC (max {formatUsdc(ticket.face_price)})
                   </label>
-                  <input id="ask" className="field !border-sun/40 !bg-transparent !text-sun" inputMode="decimal" value={ask} onChange={(e) => setAsk(e.target.value)} />
+                  <input id="ask" className="field" inputMode="decimal" value={ask} onChange={(e) => setAsk(e.target.value)} />
                   <button
-                    className="btn btn-sun"
+                    className="btn btn-brand"
                     disabled={busy}
                     onClick={() => run((c) => c.list_resale({ owner: address!, ticket_id: ticketId, ask: toUnits(ask || "0") }))}
                   >
