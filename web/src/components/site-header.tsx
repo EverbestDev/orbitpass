@@ -10,10 +10,10 @@ export function SiteHeader() {
     <header className="band !py-4 border-b border-line">
       <div className="wrap flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2" aria-label="OrbitPass home">
-          <span className="grid size-9 place-items-center rounded-full bg-sun font-display text-lg text-sun-ink">
+          <span className="grid size-9 place-items-center rounded-full bg-brand font-display text-lg text-white">
             O
           </span>
-          <span className="font-display text-2xl tracking-wide">ORBITPASS</span>
+          <span className="font-display text-xl tracking-tight">ORBITPASS</span>
         </Link>
         <nav className="flex items-center gap-1 sm:gap-3">
           {links.map((l) => (
