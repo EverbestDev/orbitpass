@@ -31,7 +31,8 @@ fn setup() -> Setup<'static> {
     let fan = Address::generate(&env);
     StellarAssetClient::new(&env, &usdc_id).mint(&fan, &(1_000 * USDC));
 
-    let contract_id = env.register(OrbitPass, (usdc_id.clone(),));
+    let admin = Address::generate(&env);
+    let contract_id = env.register(OrbitPass, (admin, usdc_id.clone()));
     let client = OrbitPassClient::new(&env, &contract_id);
     let usdc = TokenClient::new(&env, &usdc_id);
 
@@ -187,4 +188,52 @@ fn create_event_validates_input() {
         s.client.try_create_event(&s.organizer, &name, &PRICE, &0, &STARTS_AT),
         Err(Ok(Error::InvalidCapacity))
     );
+}
+
+#[test]
+fn closed_sales_block_purchases_until_reopened() {
+    let s = setup();
+    let event_id = create_event(&s, 10);
+
+    s.client.set_sales_open(&s.organizer, &event_id, &false);
+    assert_eq!(s.client.try_buy(&s.fan, &event_id), Err(Ok(Error::EventInactive)));
+
+    s.client.set_sales_open(&s.organizer, &event_id, &true);
+    s.client.buy(&s.fan, &event_id);
+    assert_eq!(s.client.get_event(&event_id).sold, 1);
+}
+
+#[test]
+fn only_organizer_can_manage_event() {
+    let s = setup();
+    let event_id = create_event(&s, 10);
+    let stranger = Address::generate(&s.env);
+    let name = String::from_str(&s.env, "Hijacked");
+
+    assert_eq!(s.client.try_set_sales_open(&stranger, &event_id, &false), Err(Ok(Error::NotOrganizer)));
+    assert_eq!(
+        s.client.try_update_event(&stranger, &event_id, &name, &10, &STARTS_AT),
+        Err(Ok(Error::NotOrganizer))
+    );
+}
+
+#[test]
+fn update_event_keeps_price_and_respects_sold_count() {
+    let s = setup();
+    let event_id = create_event(&s, 10);
+    s.client.buy(&s.fan, &event_id);
+    s.client.buy(&s.fan, &event_id);
+
+    let name = String::from_str(&s.env, "Ijebu Tech Meetup: Day 2");
+    assert_eq!(
+        s.client.try_update_event(&s.organizer, &event_id, &name, &1, &STARTS_AT),
+        Err(Ok(Error::InvalidCapacity))
+    );
+
+    s.client.update_event(&s.organizer, &event_id, &name, &50, &(STARTS_AT + 3600));
+    let event = s.client.get_event(&event_id);
+    assert_eq!(event.name, name);
+    assert_eq!(event.capacity, 50);
+    assert_eq!(event.starts_at, STARTS_AT + 3600);
+    assert_eq!(event.price, PRICE);
 }
