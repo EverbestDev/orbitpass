@@ -91,7 +91,9 @@ function EventRow({ row }: { row: Row }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold">{event.name}</h3>
-          <p className="text-sm text-muted">{formatDate(event.starts_at)} · {formatUsdc(event.price)}</p>
+          <p className="text-sm text-muted">
+            {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
+          </p>
         </div>
         <Link href={`/e/${id}`} className="btn btn-ghost !min-h-[40px] text-sm">
           Open page
@@ -100,7 +102,10 @@ function EventRow({ row }: { row: Row }) {
 
       <div className="mt-5 grid grid-cols-3 gap-3">
         <Stat label="Sold" value={`${event.sold}/${event.capacity}`} />
-        <Stat label="Revenue" value={formatUsdc(event.price * BigInt(event.sold))} />
+        <div>
+          <Stat label="Revenue" value={formatUsdc(event.price * BigInt(event.sold))} />
+          <Naira units={event.price * BigInt(event.sold)} className="text-xs text-muted" />
+        </div>
         <Stat label="Checked in" value={`${checkedIn}`} />
       </div>
       <div className="mt-4 h-3 rounded-full bg-line" aria-label={`${soldPct}% sold`}>

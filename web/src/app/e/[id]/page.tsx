@@ -7,6 +7,7 @@ import { useAccount } from "@/components/account-provider";
 import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
 import { errorMessage, getEvent, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, shortAddress } from "@/lib/format";
+import { Naira } from "@/components/naira";
 
 type Listing = { id: bigint; ask: bigint; owner: string };
 
@@ -88,7 +89,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
           <div className="text-left md:text-right">
             <p className="text-sm opacity-70">Price</p>
             <p className="font-display text-6xl text-sun">{formatUsdc(event.price)}</p>
-            <p className="text-sm opacity-70">USDC · fees covered</p>
+            <p className="text-sm opacity-70">
+              USDC · <Naira units={event.price} /> · fees covered
+            </p>
           </div>
         </div>
       </section>
