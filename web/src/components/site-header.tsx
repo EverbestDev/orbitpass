@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { HeaderAccount } from "./header-account";
 
 const links = [
   { href: "/tickets", label: "My tickets" },
-  { href: "/dashboard", label: "Organisers" },
-  { href: "/scan", label: "Scan" },
+  { href: "/dashboard", label: "For organisers" },
 ];
 
 export function SiteHeader() {
@@ -26,7 +26,8 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link href="/dashboard" className="btn btn-brand !min-h-[44px] !px-4 text-sm">
+          <HeaderAccount />
+          <Link href="/dashboard" className="btn btn-brand hidden !min-h-[44px] !px-4 text-sm sm:inline-flex">
             Create event <span aria-hidden>→</span>
           </Link>
         </nav>
