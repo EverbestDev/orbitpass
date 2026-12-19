@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::{StellarAssetClient, TokenClient},
-    Address, Env, String,
+    Address, BytesN, Env, String,
 };
 
 const USDC: i128 = 10_000_000;
@@ -236,4 +236,71 @@ fn update_event_keeps_price_and_respects_sold_count() {
     assert_eq!(event.capacity, 50);
     assert_eq!(event.starts_at, STARTS_AT + 3600);
     assert_eq!(event.price, PRICE);
+}
+
+fn gate_signature(env: &Env, key: &ed25519_dalek::SigningKey, ticket_id: u64, issued_at: u64) -> BytesN<64> {
+    use ed25519_dalek::Signer;
+    let mut message = b"orbitpass-gate:".to_vec();
+    message.extend_from_slice(&ticket_id.to_be_bytes());
+    message.extend_from_slice(&issued_at.to_be_bytes());
+    BytesN::from_array(env, &key.sign(&message).to_bytes())
+}
+
+fn with_gate_key(s: &Setup) -> (u64, ed25519_dalek::SigningKey) {
+    let event_id = create_event(s, 10);
+    let ticket_id = s.client.buy(&s.fan, &event_id);
+    let device = ed25519_dalek::SigningKey::from_bytes(&[7u8; 32]);
+    let public = BytesN::from_array(&s.env, &device.verifying_key().to_bytes());
+    s.client.set_gate_key(&s.fan, &ticket_id, &public);
+    (ticket_id, device)
+}
+
+#[test]
+fn signed_qr_checks_in_and_plain_scan_is_refused() {
+    let s = setup();
+    let (ticket_id, device) = with_gate_key(&s);
+    s.env.ledger().set_timestamp(500);
+
+    assert_eq!(s.client.try_check_in(&s.organizer, &ticket_id), Err(Ok(Error::SignedQrRequired)));
+
+    let sig = gate_signature(&s.env, &device, ticket_id, 495);
+    s.client.check_in_signed(&s.organizer, &ticket_id, &495, &sig);
+    assert_eq!(s.client.get_ticket(&ticket_id).status, TicketStatus::Used);
+}
+
+#[test]
+fn old_screenshot_of_qr_is_rejected() {
+    let s = setup();
+    let (ticket_id, device) = with_gate_key(&s);
+    s.env.ledger().set_timestamp(500);
+
+    let sig = gate_signature(&s.env, &device, ticket_id, 400);
+    assert_eq!(
+        s.client.try_check_in_signed(&s.organizer, &ticket_id, &400, &sig),
+        Err(Ok(Error::QrExpired))
+    );
+}
+
+#[test]
+fn qr_signed_by_another_device_is_rejected() {
+    let s = setup();
+    let (ticket_id, _) = with_gate_key(&s);
+    s.env.ledger().set_timestamp(500);
+
+    let impostor = ed25519_dalek::SigningKey::from_bytes(&[9u8; 32]);
+    let sig = gate_signature(&s.env, &impostor, ticket_id, 495);
+    assert!(s.client.try_check_in_signed(&s.organizer, &ticket_id, &495, &sig).is_err());
+}
+
+#[test]
+fn resale_clears_the_sellers_gate_key() {
+    let s = setup();
+    let (ticket_id, _) = with_gate_key(&s);
+    s.client.list_resale(&s.fan, &ticket_id, &PRICE);
+
+    let fan2 = Address::generate(&s.env);
+    StellarAssetClient::new(&s.env, &s.usdc.address).mint(&fan2, &(100 * USDC));
+    s.client.buy_resale(&fan2, &ticket_id);
+
+    assert_eq!(s.client.get_gate_key(&ticket_id), None);
 }
