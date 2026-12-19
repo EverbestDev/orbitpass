@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAccount } from "./account-provider";
 import { formatUsdc, shortAddress } from "@/lib/format";
 import { explorerContract } from "@/lib/config";
+import { InAppBrowserNotice } from "./in-app-browser-notice";
 
 export function FingerprintIcon({ className = "size-5" }: { className?: string }) {
   return (
@@ -26,9 +27,9 @@ export function PasskeyPanel({ purpose }: { purpose: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border-2 border-line p-5 sm:p-6">
+    <div className="flex flex-col gap-4 card p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-sun text-sun-ink">
+        <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
           <FingerprintIcon className="size-6" />
         </span>
         <div>
@@ -36,6 +37,8 @@ export function PasskeyPanel({ purpose }: { purpose: string }) {
           <p className="text-sm text-muted">{purpose}</p>
         </div>
       </div>
+
+      <InAppBrowserNotice />
 
       <label htmlFor="passkey-name" className="text-sm font-semibold">
         Your name
