@@ -29,7 +29,7 @@ async function sponsorAndSend(func: xdr.HostFunction, auth: xdr.SorobanAuthoriza
   prepared.sign(sponsor);
 
   const sent = await server.sendTransaction(prepared);
-  if (sent.status === "ERROR") throw new Error(`Rejected by network: ${sent.errorResult?.result().switch().name ?? "unknown"}`);
+  if (sent.status === "ERROR") throw new Error("Rejected by the network, try again");
 
   const final = await server.pollTransaction(sent.hash, { attempts: 30 });
   if (final.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`Transaction ${final.status.toLowerCase()}`);
