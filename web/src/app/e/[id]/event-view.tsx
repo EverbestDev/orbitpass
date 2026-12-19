@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
 import { errorMessage, getEvent, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
@@ -11,8 +11,7 @@ import { Naira } from "@/components/naira";
 
 type Listing = { id: bigint; ask: bigint; owner: string };
 
-export default function EventPage({ params }: { params: Promise<{ id: string }> }) {
-  const eventId = Number(use(params).id);
+export function EventView({ eventId }: { eventId: number }) {
   const router = useRouter();
   const { address, status, balance, refreshBalance } = useAccount();
   const [event, setEvent] = useState<OrbitEvent | null | undefined>(undefined);
@@ -77,19 +76,19 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
 
   return (
     <>
-      <section className="band bg-ink text-bg">
+      <section className="band bg-cream border-b border-line">
         <div className="wrap grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
-            <p className="mb-3 inline-flex rounded-full bg-sun px-3 py-1 text-sm font-bold text-sun-ink">
+            <p className="mb-3 inline-flex rounded-full bg-brand px-3 py-1 text-sm font-semibold text-white">
               {started ? "Event started" : left > 0 ? `${left} tickets left` : "Sold out"}
             </p>
-            <h1 className="font-display text-[clamp(44px,8vw,96px)] leading-[0.98] break-words">{event.name}</h1>
-            <p className="mt-4 text-lg opacity-80">{formatDate(event.starts_at)}</p>
+            <h1 className="font-display text-[clamp(34px,6vw,64px)] leading-[1.05] break-words">{event.name}</h1>
+            <p className="mt-4 text-lg text-muted">{formatDate(event.starts_at)}</p>
           </div>
           <div className="text-left md:text-right">
-            <p className="text-sm opacity-70">Price</p>
-            <p className="font-display text-6xl text-sun">{formatUsdc(event.price)}</p>
-            <p className="text-sm opacity-70">
+            <p className="text-sm text-muted">Price</p>
+            <p className="font-display text-6xl text-brand">{formatUsdc(event.price)}</p>
+            <p className="text-sm text-muted">
               USDC · <Naira units={event.price} /> · fees covered
             </p>
           </div>
@@ -105,7 +104,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <span>{event.capacity} capacity</span>
               </div>
               <div className="h-4 rounded-full bg-line">
-                <div className="h-4 rounded-full bg-sun" style={{ width: `${Math.max(soldPct, 2)}%` }} />
+                <div className="h-4 rounded-full bg-brand" style={{ width: `${Math.max(soldPct, 2)}%` }} />
               </div>
             </div>
 
@@ -128,7 +127,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <p className="text-sm text-muted">Capped at face value by the contract.</p>
                 <div className="mt-4 flex flex-col gap-3">
                   {listings.map((l) => (
-                    <div key={l.id.toString()} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line p-4">
+                    <div key={l.id.toString()} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4">
                       <div>
                         <p className="font-bold">Ticket #{l.id.toString()} · {formatUsdc(l.ask)}</p>
                         <p className="text-sm text-muted">From {shortAddress(l.owner)}</p>
@@ -149,9 +148,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {status !== "ready" ? (
               <PasskeyPanel purpose="Create a pass to buy this ticket. Takes about 10 seconds." />
             ) : (
-              <div className="flex flex-col gap-4 rounded-3xl border-2 border-line p-5 sm:p-6">
+              <div className="flex flex-col gap-4 card p-5 sm:p-6">
                 <AccountChip />
-                <button className="btn btn-sun !min-h-[56px] text-lg" disabled={!!busy || started || left <= 0 || short} onClick={buy}>
+                <button className="btn btn-brand !min-h-[56px] text-lg" disabled={!!busy || started || left <= 0 || short} onClick={buy}>
                   <FingerprintIcon className="size-6" />
                   {busy === "buy" ? "Confirm with your fingerprint…" : `Buy for ${formatUsdc(event.price)}`}
                 </button>
@@ -166,7 +165,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   );
 }
 
-function Skeleton() {
+export function Skeleton() {
   return (
     <section className="band">
       <div className="wrap flex flex-col gap-4">
