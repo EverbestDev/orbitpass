@@ -167,3 +167,10 @@
     transition: none !important;
   }
 }
+
+/* Keep page content clear of the phone tab bar. */
+@media (max-width: 767px) {
+  body:has(.app-tabbar) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
