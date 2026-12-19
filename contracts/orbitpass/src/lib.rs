@@ -1,12 +1,15 @@
 #![no_std]
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, BytesN,
-    ContractExecutable, Env, String,
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Bytes,
+    BytesN, ContractExecutable, Env, String,
 };
 
 const DAY_IN_LEDGERS: u32 = 17_280;
 const TTL_THRESHOLD: u32 = 30 * DAY_IN_LEDGERS;
 const TTL_EXTEND_TO: u32 = 120 * DAY_IN_LEDGERS;
+const QR_MAX_AGE_SECS: u64 = 60;
+const QR_CLOCK_SKEW_SECS: u64 = 30;
+const GATE_PREFIX: &[u8] = b"orbitpass-gate:";
 
 #[contracttype]
 #[derive(Clone, Debug, PartialEq)]
@@ -45,6 +48,7 @@ pub enum DataKey {
     TicketCount,
     Event(u32),
     Ticket(u64),
+    GateKey(u64),
 }
 
 #[contracterror]
@@ -63,6 +67,8 @@ pub enum Error {
     NotListed = 10,
     InvalidPrice = 11,
     InvalidCapacity = 12,
+    SignedQrRequired = 13,
+    QrExpired = 14,
 }
 
 #[contractevent]
@@ -241,21 +247,51 @@ impl OrbitPass {
 
     pub fn check_in(env: Env, organizer: Address, ticket_id: u64) -> Result<(), Error> {
         organizer.require_auth();
-        let mut ticket = load_ticket(&env, ticket_id)?;
-        let event = load_event(&env, ticket.event_id)?;
-        if event.organizer != organizer {
-            return Err(Error::NotOrganizer);
+        if env.storage().persistent().has(&DataKey::GateKey(ticket_id)) {
+            return Err(Error::SignedQrRequired);
+        }
+        mark_used(&env, &organizer, ticket_id)
+    }
+
+    /// Checks in a ticket from a rotating QR signed by the holder's device key.
+    pub fn check_in_signed(
+        env: Env,
+        organizer: Address,
+        ticket_id: u64,
+        issued_at: u64,
+        signature: BytesN<64>,
+    ) -> Result<(), Error> {
+        organizer.require_auth();
+        let key: BytesN<32> = env
+            .storage()
+            .persistent()
+            .get(&DataKey::GateKey(ticket_id))
+            .ok_or(Error::SignedQrRequired)?;
+        let now = env.ledger().timestamp();
+        if issued_at > now + QR_CLOCK_SKEW_SECS || now.saturating_sub(issued_at) > QR_MAX_AGE_SECS {
+            return Err(Error::QrExpired);
+        }
+        env.crypto().ed25519_verify(&key, &gate_message(&env, ticket_id, issued_at), &signature);
+        mark_used(&env, &organizer, ticket_id)
+    }
+
+    pub fn set_gate_key(env: Env, owner: Address, ticket_id: u64, key: BytesN<32>) -> Result<(), Error> {
+        owner.require_auth();
+        let ticket = load_ticket(&env, ticket_id)?;
+        if ticket.owner != owner {
+            return Err(Error::NotOwner);
         }
         if ticket.status == TicketStatus::Used {
             return Err(Error::AlreadyUsed);
         }
-
-        ticket.status = TicketStatus::Used;
-        ticket.resale_ask = None;
-        save_ticket(&env, ticket_id, &ticket);
-
-        CheckedIn { event_id: ticket.event_id, ticket_id }.publish(&env);
+        let storage_key = DataKey::GateKey(ticket_id);
+        env.storage().persistent().set(&storage_key, &key);
+        env.storage().persistent().extend_ttl(&storage_key, TTL_THRESHOLD, TTL_EXTEND_TO);
         Ok(())
+    }
+
+    pub fn get_gate_key(env: Env, ticket_id: u64) -> Option<BytesN<32>> {
+        env.storage().persistent().get(&DataKey::GateKey(ticket_id))
     }
 
     pub fn list_resale(env: Env, owner: Address, ticket_id: u64, ask: i128) -> Result<(), Error> {
@@ -313,6 +349,8 @@ impl OrbitPass {
         ticket.owner = buyer.clone();
         ticket.resale_ask = None;
         save_ticket(&env, ticket_id, &ticket);
+        // The seller's phone must not keep producing valid gate codes.
+        env.storage().persistent().remove(&DataKey::GateKey(ticket_id));
 
         Resold { ticket_id, from: seller, to: buyer, price: ask }.publish(&env);
         Ok(())
@@ -333,6 +371,31 @@ impl OrbitPass {
     pub fn ticket_count(env: Env) -> u64 {
         env.storage().instance().get(&DataKey::TicketCount).unwrap_or(0)
     }
+}
+
+fn gate_message(env: &Env, ticket_id: u64, issued_at: u64) -> Bytes {
+    let mut message = Bytes::from_slice(env, GATE_PREFIX);
+    message.extend_from_array(&ticket_id.to_be_bytes());
+    message.extend_from_array(&issued_at.to_be_bytes());
+    message
+}
+
+fn mark_used(env: &Env, organizer: &Address, ticket_id: u64) -> Result<(), Error> {
+    let mut ticket = load_ticket(env, ticket_id)?;
+    let event = load_event(env, ticket.event_id)?;
+    if &event.organizer != organizer {
+        return Err(Error::NotOrganizer);
+    }
+    if ticket.status == TicketStatus::Used {
+        return Err(Error::AlreadyUsed);
+    }
+
+    ticket.status = TicketStatus::Used;
+    ticket.resale_ask = None;
+    save_ticket(env, ticket_id, &ticket);
+
+    CheckedIn { event_id: ticket.event_id, ticket_id }.publish(env);
+    Ok(())
 }
 
 fn usdc(env: &Env) -> token::Client<'_> {
