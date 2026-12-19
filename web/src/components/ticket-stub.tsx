@@ -42,8 +42,8 @@ export function TicketStub({ title, date, price, ticketNo, holder, qrValue, stat
         <div className="relative mx-6 border-t-2 border-dashed border-[#d9d6ca]" />
 
         <div className="flex items-center gap-5 px-6 py-5">
-          <div className="rounded-2xl bg-white p-2 ring-1 ring-black/10">
-            <QRCodeSVG value={qrValue} size={112} level="M" />
+          <div className="shrink-0 rounded-2xl bg-white p-2 ring-1 ring-black/10">
+            <QRCodeSVG value={qrValue} size={104} level="M" />
           </div>
           <div className="flex flex-col gap-2">
             <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
