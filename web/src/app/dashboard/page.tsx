@@ -7,7 +7,7 @@ import { AccountChip, FingerprintIcon, PasskeyPanel } from "@/components/passkey
 import { errorMessage, listEvents, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, toUnits } from "@/lib/format";
 import { explorerTx } from "@/lib/config";
-import { Naira } from "@/components/naira";
+import { Naira, useNgnRate } from "@/components/naira";
 
 type Row = { id: number; event: OrbitEvent; checkedIn: number };
 
@@ -142,7 +142,11 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function CreateEvent({ onCreated }: { onCreated: () => void }) {
   const { address } = useAccount();
-  const [form, setForm] = useState({ name: "", price: "10", capacity: "100", date: "" });
+  const [form, setForm] = useState({ name: "", price: "15000", capacity: "100", date: "" });
+  const [currency, setCurrency] = useState<"NGN" | "USDC">("NGN");
+  const rate = useNgnRate();
+  const usdcPrice =
+    currency === "USDC" ? form.price : rate && Number(form.price) > 0 ? (Number(form.price) / rate).toFixed(2) : "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ id: number; hash: string } | null>(null);
@@ -158,12 +162,13 @@ function CreateEvent({ onCreated }: { onCreated: () => void }) {
     try {
       const startsAt = Math.floor(new Date(form.date).getTime() / 1000);
       if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new Error("Pick a date in the future");
+      if (!usdcPrice || Number(usdcPrice) <= 0) throw new Error("Enter a price");
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
       const tx = await client.create_event({
         organizer: address,
         name: form.name.trim(),
-        price: toUnits(form.price),
+        price: toUnits(usdcPrice),
         capacity: Number(form.capacity),
         starts_at: BigInt(startsAt),
       });
@@ -185,13 +190,38 @@ function CreateEvent({ onCreated }: { onCreated: () => void }) {
         <input id="ev-name" className="field" required maxLength={60} placeholder="Ijebu Tech Meetup" value={form.name} onChange={set("name")} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field id="ev-price" label="Price (USDC)">
-          <input id="ev-price" className="field" required inputMode="decimal" pattern="\d+(\.\d{1,2})?" value={form.price} onChange={set("price")} />
+        <Field id="ev-price" label={currency === "NGN" ? "Price (₦)" : "Price (USDC)"}>
+          <div className="relative">
+            <input id="ev-price" className="field !pe-24" required inputMode="decimal" pattern="\d+(\.\d{1,2})?" value={form.price} onChange={set("price")} />
+            <div className="absolute inset-y-1.5 end-1.5 flex rounded-xl bg-surface p-0.5 text-xs font-semibold" role="group" aria-label="Currency">
+              {(["NGN", "USDC"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={currency === c}
+                  onClick={() => {
+                    if (c === currency) return;
+                    const converted = c === "USDC" ? usdcPrice : rate ? String(Math.round(Number(form.price) * rate)) : form.price;
+                    setCurrency(c);
+                    setForm({ ...form, price: converted || form.price });
+                  }}
+                  className={`rounded-lg px-2 ${currency === c ? "bg-bg shadow-sm" : "text-muted"}`}
+                >
+                  {c === "NGN" ? "₦" : "$"}
+                </button>
+              ))}
+            </div>
+          </div>
         </Field>
         <Field id="ev-cap" label="Capacity">
           <input id="ev-cap" className="field" required type="number" min={1} max={100000} value={form.capacity} onChange={set("capacity")} />
         </Field>
       </div>
+      {currency === "NGN" && (
+        <p className="-mt-2 text-sm text-muted">
+          {usdcPrice ? `Fans pay $${usdcPrice} USDC at today's rate` : "Loading today's naira rate…"}
+        </p>
+      )}
       <Field id="ev-date" label="Starts">
         <input id="ev-date" className="field" required type="datetime-local" value={form.date} onChange={set("date")} />
       </Field>
