@@ -31,7 +31,19 @@ function ago(iso: string, now: number) {
   return `${Math.round(s / 86400)}d ago`;
 }
 
-export function ActivityFeed({ eventIds, names }: { eventIds: number[]; names: Map<number, string> }) {
+export function ActivityFeed({
+  eventIds,
+  names,
+  limit = 25,
+  title = "Live activity",
+  action,
+}: {
+  eventIds: number[];
+  names: Map<number, string>;
+  limit?: number;
+  title?: string;
+  action?: React.ReactNode;
+}) {
   const [items, setItems] = useState<Activity[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const key = eventIds.join(",");
@@ -44,7 +56,7 @@ export function ActivityFeed({ eventIds, names }: { eventIds: number[]; names: M
         .then((all) => {
           if (!active) return;
           const tickets = ticketEventMap(all);
-          setItems(all.filter((a) => ids.has(eventOf(a, tickets) ?? -1)).slice(0, 25));
+          setItems(all.filter((a) => ids.has(eventOf(a, tickets) ?? -1)).slice(0, limit));
           setNow(Date.now());
         })
         .catch(() => active && setItems((prev) => prev ?? []));
@@ -54,12 +66,12 @@ export function ActivityFeed({ eventIds, names }: { eventIds: number[]; names: M
       active = false;
       clearInterval(timer);
     };
-  }, [key]);
+  }, [key, limit]);
 
   return (
     <div className="card p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-2xl">Live activity</h2>
+        <h2 className="font-display text-2xl">{title}</h2>
         <span className="flex items-center gap-2 text-xs font-semibold text-muted">
           <span className="relative flex size-2.5">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
@@ -68,6 +80,7 @@ export function ActivityFeed({ eventIds, names }: { eventIds: number[]; names: M
           From Stellar
         </span>
       </div>
+      {action && <div className="mt-1">{action}</div>}
 
       {items === null && <div className="mt-4 h-24 animate-pulse rounded-2xl bg-surface" />}
       {items?.length === 0 && <p className="mt-4 text-sm text-muted">Sales, check-ins and resales will appear here as they happen.</p>}
