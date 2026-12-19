@@ -158,7 +158,7 @@ export function EventView({ eventId }: { eventId: number }) {
             )}
           </div>
 
-          <aside className="flex flex-col gap-4">
+          <aside className="order-first flex flex-col gap-4 lg:order-none">
             {status !== "ready" ? (
               <PasskeyPanel purpose="Create a pass to buy this ticket. Takes about 10 seconds." />
             ) : (
