@@ -222,7 +222,7 @@ function EditEvent({
       </div>
       <p className="text-xs text-muted">The price can&apos;t change after launch, so early buyers and resale caps stay fair.</p>
       <button className="btn btn-ink" disabled={busy}>
-        {busy ? "Confirm with Face ID or fingerprint…" : "Save changes"}
+        {busy ? "Confirm on your phone…" : "Save changes"}
       </button>
     </form>
   );
@@ -329,7 +329,7 @@ function CreateEvent({ onCreated }: { onCreated: () => void }) {
       </Field>
       <button className="btn btn-ink" disabled={busy}>
         <FingerprintIcon />
-        {busy ? "Confirm with Face ID or fingerprint…" : "Create event"}
+        {busy ? "Confirm on your phone…" : "Create event"}
       </button>
       {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
       {done && (

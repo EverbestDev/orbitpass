@@ -134,7 +134,7 @@ export function TicketView({ id }: { id: string }) {
               </p>
               <button className="btn btn-brand" disabled={busy} onClick={turnOnLiveQr}>
                 <FingerprintIcon />
-                {busy ? "Confirm with Face ID or fingerprint…" : qr.state === "off" ? "Turn on live QR" : "Move live QR here"}
+                {busy ? "Confirm on your phone…" : qr.state === "off" ? "Turn on live QR" : "Move live QR here"}
               </button>
             </div>
           )}
@@ -164,7 +164,7 @@ export function TicketView({ id }: { id: string }) {
                     onClick={() => run((c) => c.list_resale({ owner: address!, ticket_id: ticketId, ask: toUnits(ask || "0") }))}
                   >
                     <FingerprintIcon />
-                    {busy ? "Confirm with Face ID or fingerprint…" : "List for resale"}
+                    {busy ? "Confirm on your phone…" : "List for resale"}
                   </button>
                 </>
               )}
