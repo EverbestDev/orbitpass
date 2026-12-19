@@ -3,15 +3,16 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --surface: #f9fafb;
-  --cream: #fdfcee;
-  --ink: #111827;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --brand: #ba3d3d;
-  --brand-deep: #a32a2a;
-  --brand-soft: #faeded;
-  --volt: #2448f0;
+  --surface: #f6f7f4;
+  --cream: #fafbf6;
+  --ink: #0b0b0c;
+  --muted: #5f6368;
+  --line: #e6e8e1;
+  --brand: #b6f04a;
+  --brand-deep: #9ee12f;
+  --brand-soft: #eefbd8;
+  --brand-text: #3d6b0a;
+  --volt: #5b4bff;
   --ok: #16a34a;
   --bad: #dc2626;
 }
@@ -26,40 +27,54 @@
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
   --color-volt: var(--volt);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
-  --font-sans: var(--font-poppins), system-ui, sans-serif;
-  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
 }
 
-* {
-  min-width: 0;
-}
+@layer base {
+  * {
+    min-width: 0;
+  }
 
-html {
-  height: 100%;
-}
+  html {
+    height: 100%;
+  }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  overflow-x: clip;
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
 }
 
 .font-display {
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 ::selection {
   background: var(--brand);
-  color: #fff;
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--brand-text);
   outline-offset: 2px;
+}
+
+.glow {
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, #f2fde4 0%, rgb(255 255 255 / 0) 70%), var(--bg);
+}
+
+.glow-field {
+  padding: 10px;
+  border-radius: 28px;
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 1px #d8f3a8, 0 20px 50px -24px rgb(124 200 30 / 0.55);
 }
 
 .band {
@@ -106,13 +121,14 @@ body {
 }
 
 .btn-brand {
-  background: var(--brand);
-  color: #fff;
-  box-shadow: 0 12px 24px -14px var(--brand);
+  background: linear-gradient(180deg, #c6f564, var(--brand));
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 10px 24px -12px rgb(124 200 30 / 0.8);
 }
 
 .btn-brand:hover:not(:disabled) {
-  background: var(--brand-deep);
+  background: linear-gradient(180deg, #bdf150, var(--brand-deep));
 }
 
 .btn-ghost {
@@ -135,7 +151,7 @@ body {
 }
 
 .field:focus {
-  border-color: var(--brand);
+  border-color: var(--brand-text);
   outline: none;
   box-shadow: 0 0 0 4px var(--brand-soft);
 }
