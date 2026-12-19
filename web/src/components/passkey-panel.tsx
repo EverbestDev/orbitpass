@@ -1,0 +1,86 @@
+"use client";
+
+import { useState } from "react";
+import { useAccount } from "./account-provider";
+import { formatUsdc, shortAddress } from "@/lib/format";
+import { explorerContract } from "@/lib/config";
+
+export function FingerprintIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={className} aria-hidden>
+      <path d="M12 11v3c0 2-.5 4-1.5 5.5" />
+      <path d="M8.5 9.5A3.5 3.5 0 0 1 15.5 11v2c0 2.5-.6 4.8-1.8 6.8" />
+      <path d="M5.5 15c.3-1 .5-2.2.5-3.5a6 6 0 0 1 11.5-2.4" />
+      <path d="M18 12.5v.5c0 1.6-.2 3.2-.7 4.7" />
+      <path d="M4.2 9A8 8 0 0 1 19.5 7" />
+    </svg>
+  );
+}
+
+export function PasskeyPanel({ purpose }: { purpose: string }) {
+  const { status, busy, error, signIn, create } = useAccount();
+  const [name, setName] = useState("");
+
+  if (status === "loading") {
+    return <div className="h-40 animate-pulse rounded-3xl bg-surface" />;
+  }
+
+  return (
+    <div className="flex flex-col gap-4 rounded-3xl border-2 border-line p-5 sm:p-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-full bg-sun text-sun-ink">
+          <FingerprintIcon className="size-6" />
+        </span>
+        <div>
+          <p className="font-bold">Continue with your fingerprint</p>
+          <p className="text-sm text-muted">{purpose}</p>
+        </div>
+      </div>
+
+      <label htmlFor="passkey-name" className="text-sm font-semibold">
+        Your name
+      </label>
+      <input
+        id="passkey-name"
+        className="field"
+        placeholder="e.g. Ada"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        autoComplete="name"
+      />
+      <button className="btn btn-ink" disabled={busy} onClick={() => create(name)}>
+        <FingerprintIcon />
+        {busy ? "Check your device…" : "Create my pass"}
+      </button>
+      <button className="btn btn-ghost" disabled={busy} onClick={signIn}>
+        I already have one
+      </button>
+
+      {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
+      <p className="text-xs text-muted">
+        Your passkey stays on your device. OrbitPass creates a Stellar smart account for it and covers the network fee.
+      </p>
+    </div>
+  );
+}
+
+export function AccountChip() {
+  const { address, balance, busy, topUp, signOut } = useAccount();
+  if (!address) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 text-sm">
+      <a href={explorerContract(address)} className="font-semibold underline-offset-4 hover:underline">
+        {shortAddress(address)}
+      </a>
+      <span className="rounded-full bg-bg px-2.5 py-1 font-bold">
+        {balance === null ? "…" : `${formatUsdc(balance)} USDC`}
+      </span>
+      <button className="rounded-full px-2.5 py-1 font-semibold text-volt hover:underline" disabled={busy} onClick={topUp}>
+        {busy ? "Working…" : "+ Get 100 test USDC"}
+      </button>
+      <button className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink" onClick={signOut}>
+        Sign out
+      </button>
+    </div>
+  );
+}
