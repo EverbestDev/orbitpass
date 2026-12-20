@@ -2,18 +2,21 @@ import { ImageResponse } from "next/og";
 import { getEventForMeta } from "@/lib/event-meta";
 import { formatDate, formatUsdc } from "@/lib/format";
 import { getNgnRate } from "@/lib/rate";
+import { eventArt } from "@/lib/event-art";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "OrbitPass event ticket";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const event = await getEventForMeta(Number((await params).id));
+  const id = Number((await params).id);
+  const event = await getEventForMeta(id);
   const rate = await getNgnRate();
   const name = event?.name ?? "Event not found";
   const price = event ? formatUsdc(event.price) : "";
   const naira = event && rate ? `about NGN ${Math.round((Number(event.price) / 1e7) * rate.ngnPerUsd).toLocaleString("en-NG")}` : "";
   const left = event ? event.capacity - event.sold : 0;
+  const p = eventArt(id, name).palette;
 
   return new ImageResponse(
     (
@@ -29,7 +32,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             boxShadow: "0 30px 60px -20px rgba(17,24,39,0.35)",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", padding: "44px 56px", background: "linear-gradient(135deg,#17181a,#0b0b0c)", color: "#fff" }}>
+          <div style={{ display: "flex", flexDirection: "column", padding: "44px 56px", background: `linear-gradient(135deg, ${p.a}66 0%, ${p.base} 45%, ${p.deep} 100%)`, color: "#fff" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#b6f04a", letterSpacing: 3 }}>
               <span>ORBITPASS</span>
               <span>ADMIT ONE</span>

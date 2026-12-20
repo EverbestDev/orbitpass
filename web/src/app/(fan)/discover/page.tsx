@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { listEvents, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc } from "@/lib/format";
 import { Naira } from "@/components/naira";
+import { EventArt } from "@/components/event-art";
 
 type Item = { id: number; event: OrbitEvent };
 
@@ -39,7 +40,7 @@ export default function Discover() {
         {!failed && items === null && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-48 animate-pulse rounded-3xl bg-surface" />
+              <div key={i} className="shimmer h-72 rounded-3xl" />
             ))}
           </div>
         )}
@@ -55,10 +56,13 @@ export default function Discover() {
           {items?.map(({ id, event }) => {
             const left = event.capacity - event.sold;
             return (
-              <Link key={id} href={`/e/${id}`} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5">
-                <div className="flex items-center justify-between bg-gradient-to-br from-[#0b0b0c] to-[#1d2a12] px-5 py-4 text-[#b6f04a]">
-                  <span className="text-xs font-bold uppercase tracking-[0.2em]">OrbitPass</span>
-                  <span className="rounded-full bg-[#b6f04a] px-2.5 py-0.5 text-xs font-bold text-[#0b0b0c]">
+              <Link key={id} href={`/e/${id}`} className="card lift group flex flex-col overflow-hidden">
+                <div className="relative h-36">
+                  <EventArt id={id} name={event.name} className="absolute inset-0 transition duration-500 group-hover:scale-105" />
+                  <span className="absolute left-4 top-4 rounded-full bg-black/40 px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.15em] text-white backdrop-blur">
+                    OrbitPass
+                  </span>
+                  <span className={`absolute right-4 top-4 rounded-full px-2.5 py-0.5 text-xs font-bold ${left <= 10 ? "bg-[#ff8a3d] text-ink" : "bg-brand text-ink"}`}>
                     {left <= 10 ? `Only ${left} left` : `${left} left`}
                   </span>
                 </div>

@@ -6,6 +6,7 @@ import { useAccount } from "@/components/account-provider";
 import { PasskeyPanel } from "@/components/passkey-panel";
 import { getEvent, listTickets, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
 import { formatDate, formatUsdc } from "@/lib/format";
+import { EventArt } from "@/components/event-art";
 
 type Row = { id: bigint; ticket: Ticket; event: OrbitEvent | null };
 
@@ -49,11 +50,18 @@ export default function MyTickets() {
         <h1 className="font-display text-5xl">My tickets</h1>
         <p className="mt-2 text-muted">Tap a ticket to show its QR at the gate.</p>
 
-        {rows === null && <div className="mt-8 h-32 animate-pulse rounded-3xl bg-surface" />}
+        {rows === null && (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="shimmer h-56 rounded-3xl" />
+            ))}
+          </div>
+        )}
         {rows?.length === 0 && (
           <div className="card mt-8 p-8 text-center">
             <p className="font-display text-2xl">No tickets yet</p>
             <p className="mt-1 text-muted">Tickets you buy with this pass show up here.</p>
+            <Link href="/discover" className="btn btn-brand mt-5">Find an event</Link>
           </div>
         )}
 
@@ -62,21 +70,40 @@ export default function MyTickets() {
             const used = ticket.status === TicketStatus.Used;
             const listed = ticket.resale_ask !== undefined;
             return (
-              <Link key={id.toString()} href={`/t/${id}`} className="card flex flex-col gap-3 p-5 transition hover:-translate-y-0.5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">Ticket #{id.toString().padStart(4, "0")}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      used ? "bg-ink text-bg" : listed ? "bg-volt text-white" : "bg-brand text-ink"
-                    }`}
-                  >
-                    {used ? "Used" : listed ? "On resale" : "Valid"}
-                  </span>
+              <Link key={id.toString()} href={`/t/${id}`} className={`card lift group relative flex flex-col overflow-hidden ${used ? "opacity-70" : ""}`}>
+                <div className="relative h-28">
+                  <EventArt id={ticket.event_id} name={event?.name ?? "Event"} className="absolute inset-0" />
+                  <div className="relative flex items-center justify-between gap-3 p-4">
+                    <span className="rounded-full bg-black/40 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+                      #{id.toString().padStart(4, "0")}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        used ? "bg-white text-ink" : listed ? "bg-volt text-white" : "bg-brand text-ink"
+                      }`}
+                    >
+                      {used ? "Used" : listed ? "On resale" : "Valid"}
+                    </span>
+                  </div>
                 </div>
-                <p className="font-display text-2xl leading-tight">{event?.name ?? "Event"}</p>
-                <p className="text-sm text-muted">
-                  {event ? formatDate(event.starts_at) : ""} · {formatUsdc(ticket.face_price)}
-                </p>
+                <div className="relative border-t-2 border-dashed border-line" />
+                <span aria-hidden className="absolute left-[-10px] top-[102px] size-5 rounded-full bg-bg" />
+                <span aria-hidden className="absolute right-[-10px] top-[102px] size-5 rounded-full bg-bg" />
+                <div className="flex items-end justify-between gap-3 p-5">
+                  <div className="min-w-0">
+                    <p className="font-display text-2xl leading-tight">{event?.name ?? "Event"}</p>
+                    <p className="mt-1 text-sm text-muted">
+                      {event ? formatDate(event.starts_at) : ""} · {formatUsdc(ticket.face_price)}
+                    </p>
+                  </div>
+                  {!used && (
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-brand transition group-hover:scale-110" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />
+                      </svg>
+                    </span>
+                  )}
+                </div>
               </Link>
             );
           })}

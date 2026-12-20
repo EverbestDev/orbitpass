@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useOrganiser } from "@/components/organiser-data";
 import { ActivityFeed } from "@/components/activity-feed";
 import { Naira } from "@/components/naira";
+import { EventArt } from "@/components/event-art";
 import { formatDate, formatUsdc } from "@/lib/format";
 
 export default function Overview() {
@@ -34,7 +35,7 @@ export default function Overview() {
         {events === null ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-32 animate-pulse rounded-3xl bg-surface" />
+              <div key={i} className="shimmer h-32 rounded-3xl" />
             ))}
           </div>
         ) : (
@@ -72,6 +73,7 @@ export default function Overview() {
                 return (
                   <li key={id}>
                     <Link href={`/dashboard/events/${id}`} className="flex items-center gap-4 py-3.5 hover:opacity-80">
+                      <EventArt id={id} name={event.name} showInitials={false} className="size-12 shrink-0 rounded-xl" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{event.name}</p>
                         <p className="truncate text-xs text-muted">
