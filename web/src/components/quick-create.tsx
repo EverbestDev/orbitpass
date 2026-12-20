@@ -18,7 +18,7 @@ export function QuickCreate() {
       <label htmlFor="quick-name" className="sr-only">Event name</label>
       <input
         id="quick-name"
-        className="w-full rounded-[12px] border border-[#dfe3d6] bg-bg px-5 py-4 text-[17px] outline-none focus:border-brand-text"
+        className="w-full rounded-[12px] border border-[#dfe3d6] bg-bg px-5 py-4 text-[17px] text-ink placeholder:text-muted outline-none focus:border-brand-text"
         placeholder="Name your event, e.g. Lagos Tech Fest"
         value={name}
         onChange={(e) => setName(e.target.value)}
