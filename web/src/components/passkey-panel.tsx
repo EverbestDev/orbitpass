@@ -24,20 +24,32 @@ export function PasskeyPanel({ purpose, returning = false }: { purpose: string; 
   const [creating, setCreating] = useState(!returning);
 
   if (status === "loading") {
-    return <div className="h-40 animate-pulse rounded-3xl bg-surface" />;
+    return <div className="shimmer h-72 rounded-3xl" />;
   }
 
   return (
-    <div className="flex flex-col gap-4 card p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand-text">
-          <FingerprintIcon className="size-6" />
+    <div className="card flex flex-col gap-4 overflow-hidden p-5 sm:p-6">
+      <div className="flex items-start gap-3.5">
+        <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-brand">
+          <FingerprintIcon className="size-7" />
+          <span className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-bg bg-brand" />
         </span>
         <div>
-          <p className="font-bold">Continue with Face ID or fingerprint</p>
+          <p className="text-lg font-bold leading-snug">{creating ? "Create your pass" : "Welcome back"}</p>
           <p className="text-sm text-muted">{purpose}</p>
         </div>
       </div>
+
+      <ul className="flex flex-wrap gap-1.5 text-xs font-semibold">
+        {["No app", "No password", "No fees"].map((t) => (
+          <li key={t} className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-brand-text">
+            <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+              <path d="M5 12l5 5L20 7" />
+            </svg>
+            {t}
+          </li>
+        ))}
+      </ul>
 
       <InAppBrowserNotice />
 
@@ -75,7 +87,7 @@ export function PasskeyPanel({ purpose, returning = false }: { purpose: string; 
       )}
 
       {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
-      <p className="text-xs text-muted">No app, no password. Your pass stays on this phone, secured by Face ID or fingerprint.</p>
+      <p className="text-xs text-muted">Your pass stays on this device, secured by Face ID, fingerprint or your screen lock.</p>
     </div>
   );
 }

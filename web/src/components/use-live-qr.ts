@@ -5,7 +5,8 @@ import { CONTRACT_ID } from "@/lib/config";
 import { deviceKey, gateKeySupported, sameKey, signedGateCode } from "@/lib/gate-key";
 import { getGateKey, ticketQr } from "@/lib/orbitpass";
 
-const ROTATE_MS = 10_000;
+export const QR_PERIOD = 10;
+const ROTATE_MS = QR_PERIOD * 1000;
 
 export type LiveQr =
   | { state: "loading"; code: string }

@@ -1,4 +1,5 @@
 import { QRCodeSVG } from "qrcode.react";
+import { EventArt } from "./event-art";
 
 type Props = {
   title: string;
@@ -8,6 +9,10 @@ type Props = {
   holder: string;
   qrValue: string;
   status?: "valid" | "used" | "listed";
+  eventId?: number | bigint;
+  live?: { secondsLeft: number; period: number };
+  tilt?: boolean;
+  qrSize?: number;
   className?: string;
 };
 
@@ -17,20 +22,53 @@ const STATUS = {
   listed: { label: "Listed for resale", cls: "bg-volt text-white" },
 };
 
-export function TicketStub({ title, date, price, ticketNo, holder, qrValue, status = "valid", className = "" }: Props) {
+export function TicketStub({
+  title,
+  date,
+  price,
+  ticketNo,
+  holder,
+  qrValue,
+  status = "valid",
+  eventId,
+  live,
+  tilt = true,
+  qrSize = 104,
+  className = "",
+}: Props) {
   const s = STATUS[status];
+  const big = qrSize > 140;
   return (
     <div
-      className={`relative w-full max-w-[420px] rotate-[-2deg] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${className}`}
+      className={`relative w-full max-w-[420px] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${tilt ? "rotate-[-2deg]" : ""} ${className}`}
     >
       <div className="overflow-hidden rounded-[28px] bg-white text-[#111827]">
-        <div className="bg-gradient-to-br from-[#17181a] to-[#0b0b0c] px-6 pb-5 pt-6 text-white">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#b6f04a]">
-            <span>OrbitPass</span>
-            <span>Admit one</span>
+        <div className="relative px-6 pb-5 pt-6 text-white">
+          {eventId !== undefined ? (
+            <EventArt id={eventId} name={title} showInitials={false} className="absolute inset-0" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-[#17181a] to-[#0b0b0c]" />
+          )}
+          <div className="relative">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#b6f04a]">
+              <span>OrbitPass</span>
+              {live ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-0.5 text-white backdrop-blur">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#b6f04a] opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-[#b6f04a]" />
+                  </span>
+                  Live
+                </span>
+              ) : (
+                <span>Admit one</span>
+              )}
+            </div>
+            <h3 className="mt-3 font-display text-[clamp(26px,5vw,34px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
+              {title}
+            </h3>
+            <p className="mt-2 text-sm text-white/85">{date}</p>
           </div>
-          <h3 className="mt-3 font-display text-[clamp(26px,5vw,34px)] leading-[1.08] break-words">{title}</h3>
-          <p className="mt-2 text-sm text-white/80">{date}</p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 px-6 py-4 text-sm">
@@ -41,14 +79,19 @@ export function TicketStub({ title, date, price, ticketNo, holder, qrValue, stat
 
         <div className="relative mx-6 border-t-2 border-dashed border-[#e5e7eb]" />
 
-        <div className="flex items-center gap-5 px-6 py-5">
-          <div className="shrink-0 rounded-2xl bg-white p-2 ring-1 ring-black/10">
-            <QRCodeSVG value={qrValue} size={104} level="M" />
+        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center"}`}>
+          <div className="relative shrink-0">
+            {live && <CountdownRing size={qrSize + 28} fraction={live.secondsLeft / live.period} />}
+            <div className={`rounded-2xl bg-white p-2 ring-1 ring-black/10 ${live ? "m-[14px] transition-opacity" : ""} ${status === "used" ? "opacity-30" : ""}`}>
+              <QRCodeSVG value={qrValue} size={qrSize} level="M" />
+            </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className={`flex flex-col gap-2 ${big ? "items-center" : ""}`}>
             <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
             <p className="text-xs leading-snug text-[#6b7280]">
-              Recorded on Stellar. Resale can never exceed face value.
+              {live
+                ? `New code in ${live.secondsLeft}s. Screenshots stop working within a minute.`
+                : "Recorded on Stellar. Resale can never exceed face value."}
             </p>
           </div>
         </div>
@@ -56,6 +99,29 @@ export function TicketStub({ title, date, price, ticketNo, holder, qrValue, stat
       <span aria-hidden className="absolute left-[-14px] top-[58%] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
       <span aria-hidden className="absolute right-[-14px] top-[58%] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
     </div>
+  );
+}
+
+function CountdownRing({ size, fraction }: { size: number; fraction: number }) {
+  return (
+    <svg width={size} height={size} className="absolute inset-0" aria-hidden>
+      <rect x="1.5" y="1.5" width={size - 3} height={size - 3} rx="26" fill="none" stroke="#eefbd8" strokeWidth="3" />
+      <rect
+        x="1.5"
+        y="1.5"
+        width={size - 3}
+        height={size - 3}
+        rx="26"
+        fill="none"
+        stroke="#7cc81e"
+        strokeWidth="3"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray="100"
+        strokeDashoffset={100 * (1 - fraction)}
+        style={{ transition: "stroke-dashoffset 1s linear" }}
+      />
+    </svg>
   );
 }
 

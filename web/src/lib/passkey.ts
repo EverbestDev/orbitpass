@@ -50,8 +50,22 @@ export function simulationSource(): string {
   return getKit().deployerPublicKey;
 }
 
-export async function submit<T>(tx: contract.AssembledTransaction<T>): Promise<string> {
-  const result: TransactionResult = await getKit().signAndSubmit(tx);
-  if (!result.success) throw new Error(result.error.message);
-  return result.hash;
+export async function submit<T>(tx: contract.AssembledTransaction<T>, onSigned?: () => void): Promise<string> {
+  const creds = navigator.credentials;
+  const original = creds.get;
+  // The kit has no progress callback, so report when the passkey prompt resolves.
+  if (onSigned) {
+    creds.get = async (...args: Parameters<CredentialsContainer["get"]>) => {
+      const credential = await original.apply(creds, args);
+      onSigned();
+      return credential;
+    };
+  }
+  try {
+    const result: TransactionResult = await getKit().signAndSubmit(tx);
+    if (!result.success) throw new Error(result.error.message);
+    return result.hash;
+  } finally {
+    if (onSigned) creds.get = original;
+  }
 }

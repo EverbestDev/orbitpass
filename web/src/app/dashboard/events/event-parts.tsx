@@ -8,8 +8,9 @@ import { FingerprintIcon } from "@/components/passkey-panel";
 import { errorMessage, orbitpass, returnValue, type OrbitEvent } from "@/lib/orbitpass";
 import type { OrgEvent } from "@/components/organiser-data";
 import { formatDate, formatUsdc, toUnits } from "@/lib/format";
-import { explorerTx } from "@/lib/config";
 import { Naira, useNgnRate } from "@/components/naira";
+import { EventArt } from "@/components/event-art";
+import { TxSheet, useTx } from "@/components/tx-sheet";
 
 export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; onChanged: () => void; manage?: boolean }) {
   const { id, event, checkedIn } = row;
@@ -40,7 +41,9 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
   return (
     <article className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="flex min-w-0 items-start gap-4">
+          <EventArt id={id} name={event.name} className="hidden size-16 shrink-0 rounded-2xl sm:block" showInitials={false} />
+          <div className="min-w-0">
           <span
             className={`mb-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${event.active ? "bg-brand text-ink" : "bg-surface text-muted"}`}
           >
@@ -50,6 +53,7 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
           <p className="text-sm text-muted">
             {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
           </p>
+          </div>
         </div>
         <Link href={manage ? `/dashboard/events/${id}` : `/e/${id}`} className="btn btn-ghost !min-h-[40px] text-sm">
           {manage ? "Manage" : "Open page"}
@@ -173,9 +177,8 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
   const rate = useNgnRate();
   const usdcPrice =
     currency === "USDC" ? form.price : rate && Number(form.price) > 0 ? (Number(form.price) / rate).toFixed(2) : "";
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ id: number; hash: string } | null>(null);
+  const { tx, start, step, fail, close } = useTx();
+  const [done, setDone] = useState<{ id: number; name: string; hash: string } | null>(null);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value });
@@ -183,29 +186,28 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!address) return;
-    setBusy(true);
-    setError(null);
+    start("Creating your event", "Checking the details");
     try {
       const startsAt = Math.floor(new Date(form.date).getTime() / 1000);
       if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new Error("Pick a date in the future");
       if (!usdcPrice || Number(usdcPrice) <= 0) throw new Error("Enter a price");
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
-      const tx = await client.create_event({
+      const assembled = await client.create_event({
         organizer: address,
         name: form.name.trim(),
         price: toUnits(usdcPrice),
         capacity: Number(form.capacity),
         starts_at: BigInt(startsAt),
       });
-      const hash = await passkey.submit(tx);
+      step("sign");
+      const hash = await passkey.submit(assembled, () => step("chain"));
       const id = await returnValue<number>(hash);
-      setDone({ id: Number(id), hash });
+      setDone({ id: Number(id), name: form.name.trim(), hash });
+      step("done", { hash });
       onCreated();
     } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
+      fail(errorMessage(err));
     }
   }
 
@@ -251,19 +253,35 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
       <Field id="ev-date" label="Starts">
         <input id="ev-date" className="field" required type="datetime-local" value={form.date} onChange={set("date")} />
       </Field>
-      <button className="btn btn-ink" disabled={busy}>
+      <button className="btn btn-ink" disabled={!!tx}>
         <FingerprintIcon />
-        {busy ? "Confirm on your phone…" : "Create event"}
+        Create event
       </button>
-      {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
-      {done && (
-        <p className="rounded-xl bg-ok/10 px-3 py-2 text-sm font-semibold text-ok">
-          Event created on-chain.{" "}
-          <Link className="underline" href={`/dashboard/events/${done.id}`}>Manage it</Link> ·{" "}
-          <Link className="underline" href={`/e/${done.id}`}>Open the event page</Link> ·{" "}
-          <a className="underline" href={explorerTx(done.hash)}>View transaction</a>
-        </p>
-      )}
+      <TxSheet
+        tx={tx}
+        onClose={close}
+        success={
+          done && (
+            <>
+              <EventArt id={done.id} name={done.name} className="h-32 w-full rounded-2xl" />
+              <p className="font-display text-3xl">Your event is live</p>
+              <p className="text-muted">{done.name} is on Stellar. Share the link and sales show up on your dashboard.</p>
+              <div className="mt-2 grid w-full gap-2">
+                <a
+                  className="btn btn-brand"
+                  href={`https://wa.me/?text=${encodeURIComponent(`🎟️ ${done.name} · tickets on OrbitPass: ${window.location.origin}/e/${done.id}`)}`}
+                >
+                  Share on WhatsApp
+                </a>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link className="btn btn-ghost" href={`/e/${done.id}`}>Event page</Link>
+                  <Link className="btn btn-ghost" href={`/dashboard/events/${done.id}`}>Manage</Link>
+                </div>
+              </div>
+            </>
+          )
+        }
+      />
     </form>
   );
 }
