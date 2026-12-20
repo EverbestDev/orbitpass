@@ -9,7 +9,13 @@ export function HeaderAccount() {
   const { status, signOut } = useAccount();
   const [open, setOpen] = useState(false);
 
-  if (status === "loading") return <span className="h-11 w-24 animate-pulse rounded-full bg-surface" />;
+  if (status === "loading") {
+    return (
+      <span aria-hidden className="btn btn-ghost invisible !min-h-[44px] !px-4 text-sm">
+        Sign in
+      </span>
+    );
+  }
 
   if (status !== "ready") {
     return (

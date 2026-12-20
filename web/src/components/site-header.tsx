@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeaderAccount } from "./header-account";
+import { Wordmark } from "./logo";
 
 const links = [
   { href: "/discover", label: "Discover" },
@@ -11,11 +12,8 @@ export function SiteHeader() {
   return (
     <header className="band sticky top-0 z-20 !py-3.5 border-b border-line bg-bg/85 backdrop-blur">
       <div className="wrap flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2" aria-label="OrbitPass home">
-          <span className="grid size-8 place-items-center rounded-[10px] bg-ink font-display text-base text-[#b6f04a]">
-            O
-          </span>
-          <span className="font-display text-xl">orbitpass</span>
+        <Link href="/" aria-label="OrbitPass home">
+          <Wordmark />
         </Link>
         <nav className="flex items-center gap-1 sm:gap-3">
           {links.map((l) => (
