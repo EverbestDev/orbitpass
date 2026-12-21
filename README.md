@@ -12,7 +12,7 @@ OrbitPass is event ticketing on Stellar built for how events actually sell in Ni
   <img src="docs/screenshots/01-landing.jpg" width="200" alt="Landing page">
   <img src="docs/screenshots/03-event-checkout.jpg" width="200" alt="Event page with Face ID checkout">
   <img src="docs/screenshots/04-ticket.jpg" width="200" alt="Ticket with QR">
-  <img src="docs/screenshots/07-dashboard.jpg" width="200" alt="Organiser dashboard">
+  <img src="docs/screenshots/10-discover.jpg" width="200" alt="Discover events">
 </p>
 
 ---
