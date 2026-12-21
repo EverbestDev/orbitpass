@@ -63,7 +63,10 @@ export default function Home() {
             <div className="rise flex flex-wrap items-center justify-center gap-2 text-sm text-white/60 lg:justify-start">
               <span>Pay with</span>
               {pays.map((p) => (
-                <span key={p} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-medium text-white">
+                <span
+                  key={p}
+                  className={`${p === "Touch ID" ? "hidden sm:inline" : ""} rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-medium text-white`}
+                >
                   {p}
                 </span>
               ))}
