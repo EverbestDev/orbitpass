@@ -16,6 +16,8 @@ export function getKit(): SmartAccountKit {
     accountWasmHash: ACCOUNT_WASM_HASH,
     webauthnVerifierAddress: WEBAUTHN_VERIFIER,
     relayerUrl: process.env.NEXT_PUBLIC_RELAYER_URL ?? `${window.location.origin}/api/relay`,
+    // Our route falls back to chain data when the hosted Mercury indexer is down.
+    indexerUrl: `${window.location.origin}/api/indexer`,
     storage: new IndexedDBStorage(),
     rpName: "OrbitPass",
   });
