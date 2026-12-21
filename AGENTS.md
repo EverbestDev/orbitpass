@@ -30,6 +30,7 @@ stellar contract build
 - `contracts/orbitpass/src/test.rs`: contract tests
 - `web/src/app/api/relay`: fee-sponsoring relayer; only accepts calls to the OrbitPass contract
 - `web/src/app/api/faucet`: test USDC for new accounts (testnet only)
+- `web/src/app/api/indexer`: passkey wallet lookup; proxies Mercury and falls back to chain data when it is down
 - `web/src/app/dashboard`: organiser area (overview, events, scanner, activity)
 - `web/src/app/(fan)`: fan area (discover, my tickets, account)
 - `web/src/lib/orbitpass.ts`: typed contract client and error messages
