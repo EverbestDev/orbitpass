@@ -82,16 +82,19 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/indexer/[...pat
   const path = (await ctx.params).path;
   const subpath = path.map(encodeURIComponent).join("/");
 
+  const [api, kind, id] = path;
+  const isLookup = api === "api" && kind === "lookup" && path.length === 3 && /^[0-9a-f]+$/i.test(id);
+
   try {
     const upstream = await getJson(`${MERCURY}/${subpath}`, 2000);
-    if (upstream.ok) return Response.json(upstream.body);
-    if (upstream.status === 404) return Response.json({ error: "Not found" }, { status: 404 });
+    // An incomplete Mercury lookup is refused by the kit, so answer those from chain data instead.
+    if (upstream.ok && !(isLookup && upstream.body?.complete !== true)) return Response.json(upstream.body);
+    if (upstream.status === 404 && !isLookup) return Response.json({ error: "Not found" }, { status: 404 });
   } catch {
     // Mercury is down or slow, so answer from chain data below.
   }
 
-  const [api, kind, id] = path;
-  if (api === "api" && kind === "lookup" && path.length === 3 && /^[0-9a-f]+$/i.test(id)) {
+  if (isLookup) {
     try {
       return Response.json(await lookupFromChain(id.toLowerCase()));
     } catch (error) {
