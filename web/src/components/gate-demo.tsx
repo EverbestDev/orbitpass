@@ -10,12 +10,12 @@ const HOLD_MS = 4500;
 type Mode = "live" | "shot";
 
 const MODES: { id: Mode; label: string }[] = [
-  { id: "live", label: "Ada's live ticket" },
-  { id: "shot", label: "A screenshot of it" },
+  { id: "live", label: "Scan Ada's ticket" },
+  { id: "shot", label: "Scan a screenshot" },
 ];
 
 const RESULT = {
-  live: { title: "Let them in", detail: "Signed by Ada's phone seconds ago", tone: "bg-ok", path: "M5 12l5 5L20 7" },
+  live: { title: "Let them in", detail: "Fresh code from Ada's phone", tone: "bg-ok", path: "M5 12l5 5L20 7" },
   shot: { title: "Turned away", detail: "This code is 3 minutes old", tone: "bg-bad", path: "M6 6l12 12M18 6L6 18" },
 };
 
@@ -49,11 +49,8 @@ export function GateDemo() {
   }
 
   return (
-    <div className="stage @container rounded-[28px] p-3 [--notch:#101112] sm:p-4">
-      <p className="px-2 pb-3 pt-1 text-sm font-semibold text-white">
-        You&apos;re at the gate. <span className="font-normal text-white/65">Pick what to scan.</span>
-      </p>
-      <div role="group" aria-label="What to scan" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/10 p-1">
+    <div className="rounded-[28px] border border-line bg-surface p-3 shadow-[0_40px_70px_-40px_rgb(17_24_39/0.55)] [--notch:var(--surface)] sm:p-4">
+      <div role="group" aria-label="Pick what to scan at the gate" className="grid grid-cols-2 gap-1 rounded-2xl bg-white p-1">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -61,7 +58,7 @@ export function GateDemo() {
             aria-pressed={scan.mode === m.id}
             onClick={() => pick(m.id)}
             className={`min-h-11 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold transition ${
-              scan.mode === m.id ? "bg-white text-ink" : "text-white/75 hover:text-white"
+              scan.mode === m.id ? "bg-ink text-white" : "text-muted hover:text-ink"
             }`}
           >
             {m.label}
@@ -69,31 +66,13 @@ export function GateDemo() {
         ))}
       </div>
 
-      <div className="relative mx-auto mt-4 max-w-[420px]">
-        <TicketStub
-          title="Ijebu Tech Meetup 2027"
-          date="Sat, 16 Jan · 4:00 PM"
-          price="₦15,000"
-          ticketNo="0042"
-          holder="Ada"
-          qrValue={`orbitpass:demo:${live ? Math.floor(tick / PERIOD) : "old"}`}
-          eventId={7}
-          live={live ? { secondsLeft: PERIOD - (tick % PERIOD), period: PERIOD } : undefined}
-          status={live ? "valid" : "old"}
-          note={live ? undefined : "Taken 3 minutes ago. The real code has changed 18 times since."}
-          tilt={false}
-          qrSize={112}
-        />
-        {!scan.done && <span key={scan.run} aria-hidden className="scan-line" />}
-      </div>
-
       <div
         role="status"
-        className={`mt-4 flex min-h-[72px] items-center gap-3.5 rounded-2xl px-4 py-3 text-white transition-colors duration-200 ${scan.done ? result.tone : "bg-white/10"}`}
+        className={`mt-3 flex min-h-[64px] items-center gap-3.5 rounded-2xl px-4 py-2.5 transition-colors duration-200 ${scan.done ? `${result.tone} text-white` : "bg-white"}`}
       >
         {scan.done ? (
           <>
-            <span className={`pop grid size-10 shrink-0 place-items-center rounded-full bg-white ${live ? "text-ok" : "text-bad"}`}>
+            <span className={`pop grid size-9 shrink-0 place-items-center rounded-full bg-white ${live ? "text-ok" : "text-bad"}`}>
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d={result.path} />
               </svg>
@@ -105,10 +84,29 @@ export function GateDemo() {
           </>
         ) : (
           <>
-            <span className="size-10 shrink-0 animate-spin rounded-full border-4 border-white/20 border-t-brand" />
+            <span className="size-9 shrink-0 animate-spin rounded-full border-4 border-line border-t-brand-deep" />
             <span className="font-semibold">Checking the code…</span>
           </>
         )}
+      </div>
+
+      <div className="relative mx-auto mt-3 max-w-[420px]">
+        <TicketStub
+          title="Lagos Stellar Builders Night"
+          date="Sat, 16 Jan · 4:00 PM"
+          price="₦15,000"
+          ticketNo="0042"
+          holder="Ada"
+          qrValue={`orbitpass:demo:${live ? Math.floor(tick / PERIOD) : "old"}`}
+          eventId={1}
+          live={live ? { secondsLeft: PERIOD - (tick % PERIOD), period: PERIOD } : undefined}
+          status={live ? "valid" : "old"}
+          note={live ? undefined : "Taken 3 minutes ago. The code has changed since."}
+          tilt={false}
+          compact
+          qrSize={104}
+        />
+        {!scan.done && <span key={scan.run} aria-hidden className="scan-line" />}
       </div>
     </div>
   );

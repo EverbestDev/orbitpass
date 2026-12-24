@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { EventArt } from "@/components/event-art";
 import { GateDemo } from "@/components/gate-demo";
 import { CreateBit, PayBit, ScanBit, ShareBit } from "@/components/product-bits";
 import { QuickCreate } from "@/components/quick-create";
 import { ResaleDemo } from "@/components/resale-demo";
+
+const posters = [
+  { id: 1, name: "Onchain Abuja Meetup", when: "Fri, 22 Jan · 5:00 PM", price: "₦8,000" },
+  { id: 10, name: "Web3 Founders Mixer", when: "Sat, 30 Jan · 6:00 PM", price: "₦25,000" },
+];
 
 const stellar = [
   ["Passkey smart accounts", "Smart Account Kit"],
@@ -29,31 +35,48 @@ const compare: [string, string, string, string][] = [
 export default function Home() {
   return (
     <>
-      <section className="band !pt-[clamp(28px,4vw,56px)]">
-        <div className="wrap @container">
-          <div className="grid items-center gap-12 @3xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] @3xl:gap-10 @6xl:gap-20">
-            <div>
-              <h1 className="rise max-w-[13ch] font-display text-[clamp(36px,6cqi,64px)] leading-[1.03]">
-                Event tickets a screenshot can&apos;t fake
-              </h1>
-              <p className="rise mt-5 max-w-[46ch] text-lg text-muted" style={{ "--d": "80ms" } as React.CSSProperties}>
-                Fans buy with Face ID, with no wallet app and no network fees. The code changes every 10 seconds, so only the real ticket gets in.
-              </p>
-              <div className="rise" style={{ "--d": "160ms" } as React.CSSProperties}>
-                <QuickCreate />
-              </div>
-              <p className="rise mt-5 text-sm text-muted" style={{ "--d": "220ms" } as React.CSSProperties}>
-                Free to try on Stellar testnet.{" "}
-                <Link href="/discover" className="font-semibold text-ink underline decoration-brand-deep decoration-2 underline-offset-4 hover:decoration-ink">
-                  Browse events
-                </Link>
-              </p>
-            </div>
-            <div className="rise mx-auto w-full max-w-[480px]" style={{ "--d": "120ms" } as React.CSSProperties}>
-              <GateDemo />
-            </div>
+      <section className="hero overflow-clip px-[max(5vw,16px)] pb-[clamp(36px,5vw,72px)] pt-[clamp(28px,3.4vw,48px)]">
+        <div className="wrap text-center">
+          <h1 className="rise font-display text-[clamp(33px,4.7vw,58px)] leading-[1.08]">
+            Event tickets
+            <span className="block text-[#4f8c0d]">a screenshot can&apos;t fake</span>
+          </h1>
+          <p className="rise mx-auto mb-6 mt-4 max-w-[58ch] text-muted" style={{ "--d": "80ms" } as React.CSSProperties}>
+            Fans buy with Face ID, with no wallet app and no network fees. Every ticket&apos;s code keeps changing, so only the real one gets in.
+          </p>
+          <div className="rise" style={{ "--d": "140ms" } as React.CSSProperties}>
+            <QuickCreate />
           </div>
         </div>
+
+        <div className="relative mx-auto mt-9 max-w-[430px]">
+          {posters.map((p, i) => (
+            <div
+              key={p.name}
+              aria-hidden
+              className={`rise absolute top-10 hidden h-[340px] w-[290px] sm:block ${i === 0 ? "right-[calc(100%-26px)]" : "left-[calc(100%-26px)]"}`}
+              style={{ "--d": "260ms" } as React.CSSProperties}
+            >
+              <div className={`relative h-full overflow-hidden rounded-[26px] text-white shadow-[0_30px_50px_-30px_rgb(17_24_39/0.6)] ${i === 0 ? "-rotate-3" : "rotate-3"}`}>
+                <EventArt id={p.id} name={p.name} showInitials={false} className="absolute inset-0" />
+                <div className={`relative flex h-full flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-6 ${i === 0 ? "items-end pr-10 text-right" : "items-start pl-10 text-left"}`}>
+                  <p className="max-w-[150px] font-display text-2xl leading-tight">{p.name}</p>
+                  <p className="mt-1.5 text-sm text-white/85">{p.when}</p>
+                  <p className="mt-3 w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">{p.price}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+          <div className="rise relative" style={{ "--d": "180ms" } as React.CSSProperties}>
+            <GateDemo />
+          </div>
+        </div>
+        <p className="mt-6 text-center text-sm text-muted">
+          Free to try on Stellar testnet.{" "}
+          <Link href="/discover" className="font-semibold text-ink underline decoration-brand-deep decoration-2 underline-offset-4 hover:decoration-ink">
+            Browse events
+          </Link>
+        </p>
       </section>
 
       <section className="border-y border-line bg-cream px-[max(5vw,16px)] py-6">

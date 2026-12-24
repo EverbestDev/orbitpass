@@ -207,7 +207,7 @@ export function VenueAndDetails({
   return (
     <>
       <Field id={`${id}-venue`} label="Venue">
-        <input id={`${id}-venue`} className="field" required maxLength={120} placeholder="Town Hall, Ijebu Ode" value={venue} onChange={(e) => onVenue(e.target.value)} />
+        <input id={`${id}-venue`} className="field" required maxLength={120} placeholder="Landmark Centre, Lagos" value={venue} onChange={(e) => onVenue(e.target.value)} />
       </Field>
       <Field id={`${id}-details`} label="About the event">
         <textarea

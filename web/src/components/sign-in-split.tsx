@@ -15,18 +15,18 @@ export function SignInSplit({ title, body, purpose, returning, show }: Props) {
           <p className="mb-7 mt-3 text-muted">{body}</p>
           <PasskeyPanel returning={returning} purpose={purpose} />
         </div>
-        <div aria-hidden className="stage hidden min-h-[560px] place-items-center rounded-[28px] p-10 [--notch:#101112] lg:grid">
+        <div aria-hidden className="hidden min-h-[540px] place-items-center rounded-[28px] bg-brand-soft p-8 [--notch:var(--brand-soft)] lg:grid">
           {show === "sales" ? (
             <SalesBit />
           ) : (
             <TicketStub
-              title="Ijebu Tech Meetup 2027"
-              date={"Sat, 16 Jan · 4:00 PM\nTown Hall, Ijebu Ode"}
+              title="Lagos Stellar Builders Night"
+              date={"Sat, 16 Jan · 4:00 PM\nLandmark Centre, Lagos"}
               price="₦15,000"
               ticketNo="0042"
               holder="You"
               qrValue="orbitpass:demo:signin"
-              eventId={7}
+              eventId={1}
               tilt={false}
               qrSize={150}
               className="!max-w-[340px]"

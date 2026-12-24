@@ -3,7 +3,7 @@ import { EventArt } from "./event-art";
 import { FingerprintIcon } from "./passkey-panel";
 
 // Small, non-interactive pieces of the real product, used as illustrations.
-const EVENT = "Ijebu Tech Meetup 2027";
+const EVENT = "Lagos Stellar Builders Night";
 
 export function CreateBit() {
   return (
@@ -29,7 +29,7 @@ export function ShareBit() {
   return (
     <div className="w-full max-w-[250px] rounded-2xl rounded-tr-md bg-[#d9fdd3] p-1.5 text-xs shadow-[0_14px_30px_-18px_rgb(17_24_39/0.45)]">
       <div className="overflow-hidden rounded-xl bg-[#c9f2c2]">
-        <EventArt id={7} name={EVENT} showInitials={false} className="h-[84px]" />
+        <EventArt id={1} name={EVENT} showInitials={false} className="h-[84px]" />
         <div className="px-2.5 py-2">
           <p className="truncate font-bold">{EVENT}</p>
           <p className="text-[#41603d]">₦15,000 · Sat, 16 Jan</p>
@@ -78,9 +78,9 @@ export function ScanBit() {
 export function SalesBit() {
   const sales = [["Ada", "just now"], ["Tunde", "4 min ago"], ["Bisi", "11 min ago"]];
   return (
-    <div className="w-full max-w-[360px] rounded-[24px] bg-bg p-5 text-ink">
+    <div className="w-full max-w-[360px] rounded-[24px] bg-bg p-5 text-ink shadow-[0_24px_40px_-24px_rgb(17_24_39/0.4)]">
       <div className="flex items-center gap-3">
-        <EventArt id={7} name={EVENT} showInitials={false} className="size-12 shrink-0 rounded-xl" />
+        <EventArt id={1} name={EVENT} showInitials={false} className="size-12 shrink-0 rounded-xl" />
         <div>
           <p className="truncate font-bold">{EVENT}</p>
           <p className="text-xs text-muted">Sat, 16 Jan · 4:00 PM</p>

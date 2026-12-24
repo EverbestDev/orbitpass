@@ -13,6 +13,7 @@ type Props = {
   eventId?: number | bigint;
   live?: { secondsLeft: number; period: number };
   tilt?: boolean;
+  compact?: boolean;
   qrSize?: number;
   className?: string;
 };
@@ -36,6 +37,7 @@ export function TicketStub({
   eventId,
   live,
   tilt = true,
+  compact = false,
   qrSize = 104,
   className = "",
 }: Props) {
@@ -46,7 +48,7 @@ export function TicketStub({
       className={`@container relative w-full max-w-[420px] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${tilt ? "rotate-[-2deg]" : ""} ${className}`}
     >
       <div className="overflow-hidden rounded-[28px] bg-white text-[#111827]">
-        <div className="relative px-6 pb-5 pt-6 text-white">
+        <div className={`relative px-6 text-white ${compact ? "py-4" : "pb-5 pt-6"}`}>
           {eventId !== undefined ? (
             <EventArt id={eventId} name={title} showInitials={false} className="absolute inset-0" />
           ) : (
@@ -67,25 +69,27 @@ export function TicketStub({
                 <span className="text-white">Admit one</span>
               )}
             </div>
-            <h3 className="mt-3 font-display text-[clamp(20px,3vw,26px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
+            <h3 className={`${compact ? "mt-2" : "mt-3"} font-display text-[clamp(20px,3vw,26px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]`}>
               {title}
             </h3>
-            <p className="mt-2 whitespace-pre-line text-sm text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">{date}</p>
+            <p className={`${compact ? "mt-1" : "mt-2"} whitespace-pre-line text-sm text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]`}>{date}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 px-6 py-4 text-sm">
-          <Info label="Price" value={price} />
-          <Info label="Ticket" value={`#${ticketNo}`} />
-          <Info label="Holder" value={holder} />
-        </div>
+        {!compact && (
+          <div className="grid grid-cols-3 gap-3 px-6 py-4 text-sm">
+            <Info label="Price" value={price} />
+            <Info label="Ticket" value={`#${ticketNo}`} />
+            <Info label="Holder" value={holder} />
+          </div>
+        )}
 
-        <div className="relative mx-6 border-t-2 border-dashed border-[#e5e7eb]">
+        <div className={`relative mx-6 ${compact ? "" : "border-t-2 border-dashed border-[#e5e7eb]"}`}>
           <span aria-hidden className="absolute -left-[38px] -top-[15px] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
           <span aria-hidden className="absolute -right-[38px] -top-[15px] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
         </div>
 
-        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center @max-[340px]:flex-col @max-[340px]:text-center"}`}>
+        <div className={`flex gap-5 px-6 ${compact ? "py-3" : "py-5"} ${big ? "flex-col items-center text-center" : "items-center @max-[340px]:flex-col @max-[340px]:text-center"}`}>
           <div className="relative shrink-0">
             {live && <CountdownRing size={qrSize + 28} fraction={live.secondsLeft / live.period} />}
             <div className={`rounded-2xl bg-white p-2 ring-1 ring-black/10 ${live || status === "old" ? "m-[14px] transition-opacity" : ""} ${status === "used" ? "opacity-30" : status === "old" ? "opacity-60" : ""}`}>

@@ -105,6 +105,10 @@
   }
 }
 
+.hero {
+  background: linear-gradient(180deg, var(--bg) 42%, var(--brand-soft));
+}
+
 .stage {
   overflow: hidden;
   background:

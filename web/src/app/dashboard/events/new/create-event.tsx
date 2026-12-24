@@ -93,7 +93,7 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-4 font-display text-xl">About your event</legend>
           <Field id="ev-name" label="Event name">
-            <input id="ev-name" className="field" required maxLength={60} placeholder="Ijebu Tech Meetup" value={form.name} onChange={set("name")} />
+            <input id="ev-name" className="field" required maxLength={60} placeholder="Lagos Stellar Builders Night" value={form.name} onChange={set("name")} />
           </Field>
           <VenueAndDetails
             id="ev"

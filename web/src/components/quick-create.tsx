@@ -9,7 +9,7 @@ export function QuickCreate() {
 
   return (
     <form
-      className="quick-create mt-8 w-full max-w-[540px]"
+      className="quick-create mx-auto w-full max-w-[500px]"
       onSubmit={(e) => {
         e.preventDefault();
         router.push(`/dashboard/events/new${name.trim() ? `?name=${encodeURIComponent(name.trim())}` : ""}`);

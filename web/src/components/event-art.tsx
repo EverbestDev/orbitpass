@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { eventArt } from "@/lib/event-art";
 import { CoverImage } from "./cover-image";
 
@@ -11,7 +12,7 @@ type Props = {
 export function EventArt({ id, name, className = "", showInitials = true }: Props) {
   const art = eventArt(id, name);
   const { palette: p } = art;
-  const gid = `ea-${id}`;
+  const gid = `ea${useId().replace(/\W/g, "")}`;
 
   return (
     <div className={`@container overflow-hidden ${/\babsolute\b/.test(className) ? "" : "relative"} ${className}`} style={{ background: `linear-gradient(135deg, ${p.base}, ${p.deep})` }}>
