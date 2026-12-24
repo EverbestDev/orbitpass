@@ -33,5 +33,5 @@ export function nairaFromUnits(units: bigint, rate: number): string {
 export function Naira({ units, className = "" }: { units: bigint; className?: string }) {
   const rate = useNgnRate();
   if (!rate) return null;
-  return <span className={className}>≈ {nairaFromUnits(units, rate)}</span>;
+  return <span className={`whitespace-nowrap ${className}`}>≈ {nairaFromUnits(units, rate)}</span>;
 }

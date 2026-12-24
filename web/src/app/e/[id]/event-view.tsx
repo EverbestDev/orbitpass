@@ -132,7 +132,7 @@ export function EventView({ eventId }: { eventId: number }) {
       </section>
 
       <section className="band">
-        <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+        <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
           <aside className="order-first flex flex-col gap-4 lg:sticky lg:top-24 lg:order-none lg:col-start-2 lg:row-span-2 lg:self-start">
             <div className="card p-5 sm:p-6">
               <p className="text-sm text-muted">Ticket price</p>
@@ -150,7 +150,7 @@ export function EventView({ eventId }: { eventId: number }) {
                   <span>{event.capacity} capacity</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-line">
-                  <div className="h-2.5 rounded-full bg-brand-deep transition-[width] duration-700" style={{ width: `${Math.max(soldPct, 2)}%` }} />
+                  <div className="h-2.5 rounded-full bg-brand-deep transition-[width] duration-700" style={{ width: event.sold ? `${Math.max(soldPct, 2)}%` : 0 }} />
                 </div>
               </div>
             </div>
@@ -187,12 +187,14 @@ export function EventView({ eventId }: { eventId: number }) {
 
             <div>
               <h2 className="font-display text-3xl">How entry works</h2>
-              <ol className="mt-5 grid gap-4 sm:grid-cols-3">
+              <ol className="mt-5 grid gap-3">
                 {entrySteps.map(([t, b], i) => (
-                  <li key={t} className="rounded-3xl bg-surface p-5">
-                    <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-brand">{i + 1}</span>
-                    <p className="mt-4 font-bold">{t}</p>
-                    <p className="mt-1 text-sm text-muted">{b}</p>
+                  <li key={t} className="flex gap-4 rounded-3xl bg-surface p-5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-display text-brand">{i + 1}</span>
+                    <div>
+                      <p className="font-bold">{t}</p>
+                      <p className="mt-0.5 text-sm text-muted">{b}</p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -212,7 +214,7 @@ export function EventView({ eventId }: { eventId: number }) {
                         <div>
                           <p className="font-bold">
                             Ticket #{l.id.toString()} · {formatUsdc(l.ask)}
-                            {l.ask < event.price && (
+                            {l.ask * 100n <= event.price * 99n && (
                               <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs text-brand-text">
                                 {Math.round((1 - Number(l.ask) / Number(event.price)) * 100)}% off
                               </span>
@@ -234,7 +236,7 @@ export function EventView({ eventId }: { eventId: number }) {
 
             <div className="rounded-3xl border border-line p-5">
               <p className="font-bold">On Stellar</p>
-              <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              <dl className="mt-3 grid gap-2 text-sm">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted">Event</dt>
                   <dd className="font-semibold">#{eventId}</dd>
@@ -243,7 +245,7 @@ export function EventView({ eventId }: { eventId: number }) {
                   <dt className="text-muted">Organiser</dt>
                   <dd>
                     <a href={explorerContract(event.organizer)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
-                      {shortAddress(event.organizer)} ↗
+                      {shortAddress(event.organizer)}&nbsp;↗
                     </a>
                   </dd>
                 </div>
@@ -255,7 +257,7 @@ export function EventView({ eventId }: { eventId: number }) {
                   <dt className="text-muted">Contract</dt>
                   <dd>
                     <a href={explorerContract(CONTRACT_ID)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
-                      {shortAddress(CONTRACT_ID)} ↗
+                      {shortAddress(CONTRACT_ID)}&nbsp;↗
                     </a>
                   </dd>
                 </div>
@@ -308,7 +310,7 @@ function NotFound() {
         <p className="mt-3 text-muted">This link may be wrong, or the event hasn&apos;t been created yet.</p>
         <div className="mt-6 flex flex-wrap gap-2">
           <Link href="/discover" className="btn btn-ink">Browse events</Link>
-          <Link href="/dashboard/events#new" className="btn btn-ghost">Create an event</Link>
+          <Link href="/dashboard/events/new" className="btn btn-ghost">Create an event</Link>
         </div>
       </div>
     </section>

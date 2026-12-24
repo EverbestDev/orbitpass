@@ -48,7 +48,7 @@ export default function Discover() {
           <div className="card mt-8 p-8 text-center">
             <p className="font-display text-2xl">Nothing on sale right now</p>
             <p className="mt-1 text-muted">Organisers share their event links on WhatsApp. Running an event yourself?</p>
-            <Link href="/dashboard/events#new" className="btn btn-ink mt-5">Create an event</Link>
+            <Link href="/dashboard/events/new" className="btn btn-ink mt-5">Create an event</Link>
           </div>
         )}
 
