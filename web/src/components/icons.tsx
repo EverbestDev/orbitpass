@@ -89,3 +89,10 @@ export const SignOutIcon = () => (
     <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10" />
   </svg>
 );
+
+export const CoinIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M15 9a3 3 0 0 0-3-1.5c-1.7 0-3 .8-3 2.2 0 3 6 1.6 6 4.6 0 1.4-1.3 2.2-3 2.2A3 3 0 0 1 9 15M12 5.8v12.4" />
+  </svg>
+);

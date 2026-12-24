@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
 import { DeleteAccount } from "@/components/delete-account";
 import { SignOutButton } from "@/components/sign-out-button";
+import { CoinIcon, TicketIcon } from "@/components/icons";
 import { Naira } from "@/components/naira";
 import { explorerContract } from "@/lib/config";
 import { formatUsdc, shortAddress } from "@/lib/format";
 
 export default function Account() {
-  const { address, name, status, balance, busy, topUp } = useAccount();
+  const { address, name, status, balance, busy, error, topUp } = useAccount();
 
   if (status !== "ready" || !address) {
     return (
@@ -24,63 +25,119 @@ export default function Account() {
     );
   }
 
+  const label = name ?? "My pass";
+
   return (
     <section className="band">
-      <div className="wrap grid max-w-[920px] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
+      <div className="wrap flex max-w-[960px] flex-col gap-6">
+        <div>
           <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Account</h1>
-
-          <div className="rounded-3xl bg-ink p-6 text-bg">
-            <div className="flex items-center gap-2 text-sm text-[#b6f04a]">
-              <FingerprintIcon className="size-4" />
-              Passkey pass
-            </div>
-            <p className="mt-2 break-words font-display text-3xl">{name ?? "My pass"}</p>
-            <p className="mt-6 text-sm opacity-70">Balance</p>
-            <p className="font-display text-5xl leading-none">{balance === null ? "…" : formatUsdc(balance)}</p>
-            {balance !== null && <Naira units={balance} className="mt-1 block text-sm opacity-70" />}
-            <a href={explorerContract(address)} className="mt-6 inline-block text-sm underline underline-offset-4 opacity-80">
-              {shortAddress(address)} on Stellar
-            </a>
-          </div>
-
-          <button className="btn btn-brand" disabled={busy} onClick={topUp}>
-            {busy ? "Adding…" : "Get 100 test USDC"}
-          </button>
-          <p className="-mt-2 text-xs text-muted">Testnet only: free test money so you can try buying a ticket.</p>
+          <p className="mt-2 text-sm text-muted">Your pass, your balance and your settings.</p>
         </div>
 
-        <div className="flex flex-col gap-4 md:pt-[76px]">
-          <div className="card divide-y divide-line">
-            <Row href="/tickets" title="My tickets" detail="Show a ticket's live QR at the gate" />
-            <Row href="/discover" title="Discover events" detail="Events on sale right now" />
-            <Row href="/dashboard" title="Organiser dashboard" detail="Run your own events with this pass" />
+        <div className="relative overflow-hidden rounded-[28px] bg-ink text-white">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full" fill="none" stroke="var(--brand)" aria-hidden>
+            <g transform="rotate(-18 330 120)" strokeOpacity="0.16">
+              <ellipse cx="330" cy="120" rx="70" ry="24" strokeWidth="1.5" />
+              <ellipse cx="330" cy="120" rx="125" ry="44" />
+              <ellipse cx="330" cy="120" rx="185" ry="66" />
+              <circle cx="281" cy="103" r="3" fill="var(--brand)" stroke="none" />
+            </g>
+          </svg>
+
+          <div className="relative flex items-center gap-4 p-6 sm:p-8">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand font-display text-2xl text-ink" aria-hidden>
+              {label.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p className="truncate font-display text-2xl leading-tight">{label}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
+                <CopyAddress address={address} />
+                <a href={explorerContract(address)} className="underline-offset-4 hover:text-white hover:underline">
+                  View on Stellar ↗
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="card p-5 text-sm">
-            <p className="font-semibold">How your pass works</p>
-            <p className="mt-1 text-muted">
-              There&apos;s no password or seed phrase. Your phone&apos;s Face ID or fingerprint unlocks a smart account that holds your
-              tickets on Stellar. OrbitPass pays the network fees.
-            </p>
+          <div className="relative border-t-2 border-dashed border-white/15">
+            <span aria-hidden className="absolute -left-3 -top-[13px] size-6 rounded-full bg-bg" />
+            <span aria-hidden className="absolute -right-3 -top-[13px] size-6 rounded-full bg-bg" />
           </div>
 
-          <SignOutButton className="btn btn-ghost" />
-          <DeleteAccount />
+          <div className="relative flex flex-wrap items-end justify-between gap-5 p-6 sm:p-8">
+            <div>
+              <p className="text-sm text-white/70">Balance</p>
+              <p className="mt-1 font-display text-[clamp(30px,4vw,40px)] leading-none">{balance === null ? "…" : formatUsdc(balance)}</p>
+              {balance !== null && <Naira units={balance} className="mt-2 block text-sm text-white/70" />}
+            </div>
+            <div className="max-sm:w-full sm:text-end">
+              <button className="btn btn-brand max-sm:w-full" disabled={busy} onClick={topUp}>
+                {busy ? "Adding…" : "Get 100 test USDC"}
+              </button>
+              <p className="mt-2 text-xs text-white/60">Free test money, not real dollars</p>
+            </div>
+          </div>
+        </div>
+        {error && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{error}</p>}
+
+        <div>
+          <h2 className="font-display text-xl">How your pass works</h2>
+          <ul className="mt-3 grid gap-3 lg:grid-cols-3">
+            {perks.map((p) => (
+              <li key={p.title} className="flex gap-4 rounded-3xl bg-surface p-5 lg:flex-col">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft p-2.5 text-brand-text">{p.icon}</span>
+                <div>
+                  <p className="text-sm font-semibold">{p.title}</p>
+                  <p className="mt-1 text-sm text-muted">{p.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="font-display text-xl">Settings</h2>
+          <div className="mt-3 flex flex-col gap-3">
+            <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+              <div>
+                <p className="font-semibold">Sign out</p>
+                <p className="text-sm text-muted">Your tickets stay safe. Sign back in any time.</p>
+              </div>
+              <SignOutButton className="btn btn-ghost" />
+            </div>
+            <DeleteAccount />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Row({ href, title, detail }: { href: string; title: string; detail: string }) {
+const perks = [
+  { icon: <FingerprintIcon className="size-full" />, title: "Opens with you", body: "Face ID or your fingerprint. No password to remember." },
+  { icon: <TicketIcon />, title: "Holds your tickets", body: "They're saved to your pass, so you can't lose them." },
+  { icon: <CoinIcon />, title: "No fees to pay", body: "You pay the ticket price. OrbitPass covers the rest." },
+];
+
+function CopyAddress({ address }: { address: string }) {
+  const [copied, setCopied] = useState(false);
   return (
-    <Link href={href} className="flex items-center justify-between gap-3 p-4 hover:bg-surface">
-      <div>
-        <p className="font-semibold">{title}</p>
-        <p className="text-sm text-muted">{detail}</p>
-      </div>
-      <span aria-hidden className="text-muted">→</span>
-    </Link>
+    <button
+      type="button"
+      className="rounded-lg bg-white/10 px-2 py-1 font-semibold hover:bg-white/20"
+      aria-label="Copy your pass address"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+        } catch {
+          return;
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+    >
+      {copied ? "Copied" : shortAddress(address)}
+    </button>
   );
 }
