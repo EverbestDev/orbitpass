@@ -5,6 +5,7 @@ import type { contract } from "@stellar/stellar-sdk";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
+import { SignOutButton } from "@/components/sign-out-button";
 import { EventArt } from "@/components/event-art";
 import { TxSheet, useTx } from "@/components/tx-sheet";
 import { errorMessage, getEvent, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
@@ -21,7 +22,7 @@ const entrySteps = [
 ];
 
 export function EventView({ eventId }: { eventId: number }) {
-  const { address, status, balance, refreshBalance, signOut } = useAccount();
+  const { address, status, balance, refreshBalance } = useAccount();
   const rate = useNgnRate();
   const [event, setEvent] = useState<OrbitEvent | null | undefined>(undefined);
   const [listings, setListings] = useState<Listing[]>([]);
@@ -144,18 +145,18 @@ export function EventView({ eventId }: { eventId: number }) {
               <div className="card flex flex-col gap-4 p-5 sm:p-6">
                 <div>
                   <p className="font-display text-2xl">Get your ticket</p>
-                  <p className="text-sm text-muted">One tap, then confirm with Face ID or fingerprint.</p>
+                  <p className="text-sm text-muted">
+                    {started ? "Sales closed when this event started." : "One tap, then confirm with Face ID or fingerprint."}
+                  </p>
                 </div>
                 <button className="btn btn-brand !min-h-[56px] text-lg" disabled={!!tx || !canBuy} onClick={buy}>
                   <FingerprintIcon className="size-6" />
                   {canBuy ? `Get ticket · ${naira ?? formatUsdc(event.price)}` : badge}
                 </button>
-                <p className="text-xs text-muted">
+                <div className="text-xs text-muted">
                   Test mode: free test money is added for you automatically.{" "}
-                  <button className="underline underline-offset-2 hover:text-ink" onClick={signOut}>
-                    Not you? Sign out
-                  </button>
-                </p>
+                  <SignOutButton className="underline underline-offset-2 hover:text-ink">Not you? Sign out</SignOutButton>
+                </div>
               </div>
             )}
           </aside>

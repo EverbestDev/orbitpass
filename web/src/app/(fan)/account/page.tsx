@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
+import { SignOutButton } from "@/components/sign-out-button";
 import { Naira } from "@/components/naira";
 import { explorerContract } from "@/lib/config";
 import { formatUsdc, shortAddress } from "@/lib/format";
 
 export default function Account() {
-  const { address, status, balance, busy, topUp, signOut } = useAccount();
+  const { address, status, balance, busy, topUp } = useAccount();
 
   if (status !== "ready" || !address) {
     return (
@@ -62,9 +63,7 @@ export default function Account() {
             </p>
           </div>
 
-          <button className="btn btn-ghost text-bad" onClick={signOut}>
-            Sign out
-          </button>
+          <SignOutButton className="btn btn-ghost text-bad" />
         </div>
       </div>
     </section>

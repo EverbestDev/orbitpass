@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAccount } from "./account-provider";
+import { SignOutButton } from "./sign-out-button";
 import { formatUsdc, shortAddress } from "@/lib/format";
 import { explorerContract } from "@/lib/config";
 import { InAppBrowserNotice } from "./in-app-browser-notice";
@@ -93,7 +94,7 @@ export function PasskeyPanel({ purpose, returning = false }: { purpose: string; 
 }
 
 export function AccountChip() {
-  const { address, balance, busy, topUp, signOut } = useAccount();
+  const { address, balance, busy, topUp } = useAccount();
   if (!address) return null;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 text-sm">
@@ -106,9 +107,7 @@ export function AccountChip() {
       <button className="rounded-full px-2.5 py-1 font-semibold text-volt hover:underline" disabled={busy} onClick={topUp}>
         {busy ? "Working…" : "+ Get 100 test USDC"}
       </button>
-      <button className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink" onClick={signOut}>
-        Sign out
-      </button>
+      <SignOutButton className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink" />
     </div>
   );
 }
