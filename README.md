@@ -59,9 +59,11 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 | Contract upgrade (`update_current_contract`) | Admin-only `upgrade`; the live QR feature shipped this way with all events and tickets kept |
 
 ## On-chain proof (testnet)
+The app now uses a fresh deployment that adds a venue and details to each event. The transactions below ran on the [earlier deployment](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO), which has the same purchase, resale and check-in rules.
+
 | Item | Link |
 |---|---|
-| OrbitPass contract | [`CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO`](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO) |
+| OrbitPass contract | [`CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO`](https://stellar.expert/explorer/testnet/contract/CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO) |
 | Event created | [`956994…effaa`](https://stellar.expert/explorer/testnet/tx/956994647395d081794079c27783934e9263d34fdd7a5d3adad221762eaeffaa) |
 | Event created from a passkey smart account, fee paid by the sponsor | [`80ac79…777e4`](https://stellar.expert/explorer/testnet/tx/80ac798e22d27ae202e32a03c9dd7b7d4025d67826e88079f1c472d1515777e4) |
 | Ticket bought in USDC, organiser paid | [`8c3c6f…696e0`](https://stellar.expert/explorer/testnet/tx/8c3c6fa23f7df7b554b5adf487b51efd37a9aa23725c0f061a7e72f29b4696e0) |

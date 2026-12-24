@@ -13,7 +13,7 @@ pnpm install
 pnpm setup-testnet   # funds a new testnet sponsor account and writes .env.local
 pnpm dev             # http://localhost:3000
 ```
-The app uses the already-deployed contract `CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO`, so nothing else needs deploying. Passkey sign-in needs a real authenticator (Face ID, fingerprint, Windows Hello), so a headless browser can load pages but can't complete sign-in.
+The app uses the already-deployed contract `CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO`, so nothing else needs deploying. Passkey sign-in needs a real authenticator (Face ID, fingerprint, Windows Hello), so a headless browser can load pages but can't complete sign-in.
 
 Contract (Rust with `wasm32v1-none`, Stellar CLI 30), from the repo root:
 ```bash

@@ -9,13 +9,10 @@ import { EventArt } from "@/components/event-art";
 
 type Item = { id: number; event: OrbitEvent };
 
-// Leftover test event whose passkey is gone, so its sales can't be paused.
-const HIDDEN = new Set([5]);
-
 async function fetchUpcoming(): Promise<Item[]> {
   const now = BigInt(Math.floor(Date.now() / 1000));
   return (await listEvents())
-    .filter(({ id, event }) => !HIDDEN.has(id) && event.active && event.starts_at > now && event.sold < event.capacity)
+    .filter(({ event }) => event.active && event.starts_at > now && event.sold < event.capacity)
     .sort((a, b) => Number(a.event.starts_at - b.event.starts_at));
 }
 
