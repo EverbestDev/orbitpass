@@ -42,7 +42,7 @@ export function TicketView({ id }: { id: string }) {
     fetchTicket(ticketId).then((d) => {
       if (!active) return;
       setData(d);
-      if (d) setAsk((Number(d.ticket.face_price) / 1e7).toString());
+      if (d) setAsk(formatUsdc(d.ticket.face_price).slice(1));
     });
     return () => {
       active = false;
@@ -139,7 +139,7 @@ export function TicketView({ id }: { id: string }) {
           <div className="rise flex w-full justify-center" style={{ "--d": "120ms" } as React.CSSProperties}>
             <TicketStub
               title={event.name}
-              date={`${formatDate(event.starts_at)} · ${event.venue}`}
+              date={`${formatDate(event.starts_at)}\n${event.venue}`}
               price={formatUsdc(ticket.face_price)}
               ticketNo={ticketId.toString().padStart(4, "0")}
               holder={mine ? "You" : shortAddress(ticket.owner)}
@@ -154,7 +154,7 @@ export function TicketView({ id }: { id: string }) {
 
           {fresh && freshTx && (
             <a href={explorerTx(freshTx)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand underline underline-offset-4">
-              See your purchase on Stellar Expert ↗
+              See your purchase on Stellar Expert&nbsp;↗
             </a>
           )}
         </div>
@@ -165,7 +165,7 @@ export function TicketView({ id }: { id: string }) {
           {mine && !used && !listed && (
             <div className={`card flex flex-col gap-3 p-5 ${isLive ? "bg-brand-soft" : ""}`}>
               <div className="flex items-center gap-2">
-                <span className="grid size-9 place-items-center rounded-xl bg-ink text-brand">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-brand">
                   <FingerprintIcon className="size-5" />
                 </span>
                 <p className="font-bold">
@@ -238,7 +238,7 @@ export function TicketView({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="card flex flex-col gap-3 p-5">
+          <div className={`card flex flex-col gap-3 p-5 ${mine && !used && !listed ? "md:max-lg:col-span-2" : ""}`}>
             <p className="font-bold">On-chain record</p>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted">Ticket</dt>
@@ -250,13 +250,13 @@ export function TicketView({ id }: { id: string }) {
               <dt className="text-muted">Owner</dt>
               <dd className="text-right">
                 <a href={explorerContract(ticket.owner)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
-                  {shortAddress(ticket.owner)} ↗
+                  {shortAddress(ticket.owner)}&nbsp;↗
                 </a>
               </dd>
               <dt className="text-muted">Contract</dt>
               <dd className="text-right">
                 <a href={explorerContract(CONTRACT_ID)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
-                  {shortAddress(CONTRACT_ID)} ↗
+                  {shortAddress(CONTRACT_ID)}&nbsp;↗
                 </a>
               </dd>
             </dl>

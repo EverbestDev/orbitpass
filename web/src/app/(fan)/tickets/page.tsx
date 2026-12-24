@@ -101,13 +101,14 @@ export default function MyTickets() {
                 <div className="relative border-t-2 border-dashed border-line" />
                 <span aria-hidden className="absolute left-[-10px] top-[102px] size-5 rounded-full bg-bg" />
                 <span aria-hidden className="absolute right-[-10px] top-[102px] size-5 rounded-full bg-bg" />
-                <div className="flex items-end justify-between gap-3 p-5">
-                  <div className="min-w-0">
-                    <p className="font-display text-2xl leading-tight">{event?.name ?? "Event"}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {event ? formatDate(event.starts_at) : ""} · {formatUsdc(ticket.face_price)}
+                <div className="flex flex-1 flex-col gap-1 p-5">
+                  <p className="font-display text-xl leading-tight">{event?.name ?? "Event"}</p>
+                  <div className="mt-auto flex items-end justify-between gap-3">
+                    <p className="text-sm text-muted">
+                      {event && <span className="block">{formatDate(event.starts_at)}</span>}
+                      {event && <span className="block truncate">{event.venue}</span>}
+                      {formatUsdc(ticket.face_price)}
                     </p>
-                  </div>
                   {!used && (
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-brand transition group-hover:scale-110" aria-hidden>
                       <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2">
@@ -115,6 +116,7 @@ export default function MyTickets() {
                       </svg>
                     </span>
                   )}
+                  </div>
                 </div>
               </Link>
             );

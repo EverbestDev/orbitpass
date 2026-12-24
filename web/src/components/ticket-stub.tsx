@@ -67,7 +67,7 @@ export function TicketStub({
             <h3 className="mt-3 font-display text-[clamp(20px,3vw,26px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
               {title}
             </h3>
-            <p className="mt-2 text-sm text-white/85">{date}</p>
+            <p className="mt-2 whitespace-pre-line text-sm text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">{date}</p>
           </div>
         </div>
 
@@ -77,16 +77,19 @@ export function TicketStub({
           <Info label="Holder" value={holder} />
         </div>
 
-        <div className="relative mx-6 border-t-2 border-dashed border-[#e5e7eb]" />
+        <div className="relative mx-6 border-t-2 border-dashed border-[#e5e7eb]">
+          <span aria-hidden className="absolute -left-[38px] -top-[15px] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
+          <span aria-hidden className="absolute -right-[38px] -top-[15px] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
+        </div>
 
-        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center"}`}>
+        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center max-sm:flex-col max-sm:text-center"}`}>
           <div className="relative shrink-0">
             {live && <CountdownRing size={qrSize + 28} fraction={live.secondsLeft / live.period} />}
             <div className={`rounded-2xl bg-white p-2 ring-1 ring-black/10 ${live ? "m-[14px] transition-opacity" : ""} ${status === "used" ? "opacity-30" : ""}`}>
               <QRCodeSVG value={qrValue} size={qrSize} level="M" />
             </div>
           </div>
-          <div className={`flex flex-col gap-2 ${big ? "items-center" : ""}`}>
+          <div className={`flex flex-col gap-2 ${big ? "items-center" : "max-sm:items-center"}`}>
             <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
             <p className="text-xs leading-snug text-[#6b7280]">
               {live
@@ -96,8 +99,6 @@ export function TicketStub({
           </div>
         </div>
       </div>
-      <span aria-hidden className="absolute left-[-14px] top-[58%] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
-      <span aria-hidden className="absolute right-[-14px] top-[58%] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function LiveTicketDemo() {
         <span className="grid size-7 place-items-center rounded-full bg-brand text-ink">✓</span>
         Paid with Face ID
       </Chip>
-      <Chip className="-bottom-5 right-0 sm:-right-4" delay="900ms">
+      <Chip className="-bottom-9 right-0 sm:-bottom-5 sm:-right-4" delay="900ms">
         <span className="grid size-7 place-items-center rounded-full bg-volt text-white">₦0</span>
         Network fee sponsored
       </Chip>
