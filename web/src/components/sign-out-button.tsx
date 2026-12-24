@@ -3,14 +3,14 @@
 import { useRef, type ReactNode } from "react";
 import { useAccount } from "./account-provider";
 
-export function SignOutButton({ className, children = "Sign out", onDone }: { className?: string; children?: ReactNode; onDone?: () => void }) {
+export function SignOutButton({ className, children = "Sign out", label, onDone }: { className?: string; label?: string; children?: ReactNode; onDone?: () => void }) {
   const { signOut, busy } = useAccount();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
   return (
     <>
-      <button type="button" className={className} onClick={() => dialog.current?.showModal()}>
+      <button type="button" className={className} aria-label={label} data-tip={label} onClick={() => dialog.current?.showModal()}>
         {children}
       </button>
       <dialog

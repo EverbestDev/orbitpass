@@ -11,13 +11,9 @@ const tabs: Tab[] = [
 export default function FanLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <div className="px-[max(5vw,16px)] md:pt-8">
-        <div className="wrap">
-          <Suspense>
-            <AppTabs tabs={tabs} label="Fan menu" />
-          </Suspense>
-        </div>
-      </div>
+      <Suspense>
+        <AppTabs tabs={tabs} label="Fan menu" />
+      </Suspense>
       {children}
     </>
   );

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import { AppShell } from "@/components/app-shell";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AccountProvider } from "@/components/account-provider";
@@ -27,11 +28,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans text-[16px] leading-relaxed">
+      <body className="flex min-h-full flex-col font-sans text-[15px] leading-relaxed">
         <AccountProvider>
-          <SiteHeader />
-          <main className="flex flex-1 flex-col">{children}</main>
-          <SiteFooter />
+          <AppShell header={<SiteHeader />}>
+            <main className="flex flex-1 flex-col">{children}</main>
+            <SiteFooter />
+          </AppShell>
         </AccountProvider>
       </body>
     </html>

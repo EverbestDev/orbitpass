@@ -14,26 +14,6 @@ export function AppTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
   const path = usePathname();
 
   return (
-    <>
-      <nav aria-label={label} className="hidden gap-1 border-b border-line md:flex">
-        {tabs.map((t) => {
-          const active = isActive(path, t);
-          return (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={active ? "page" : undefined}
-              className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-                active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              <span className="size-[18px]">{t.icon}</span>
-              {t.label}
-            </Link>
-          );
-        })}
-      </nav>
-
       <nav
         aria-label={label}
         className="app-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
@@ -57,6 +37,5 @@ export function AppTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
           })}
         </div>
       </nav>
-    </>
   );
 }
