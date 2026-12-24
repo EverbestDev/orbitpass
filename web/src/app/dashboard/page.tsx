@@ -5,6 +5,7 @@ import { useOrganiser } from "@/components/organiser-data";
 import { OrganiserOnly } from "@/components/organiser-only";
 import { DeleteAccount } from "@/components/delete-account";
 import { ActivityFeed } from "@/components/activity-feed";
+import { Kpis } from "@/components/kpis";
 import { Naira } from "@/components/naira";
 import { EventArt } from "@/components/event-art";
 import { formatDate, formatUsdc } from "@/lib/format";
@@ -42,20 +43,16 @@ function Overview() {
           </div>
         </div>
 
-        {events === null ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="shimmer h-32 rounded-3xl" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tile label="Revenue" value={formatUsdc(revenue)} note={<Naira units={revenue} />} tone="bg-ink text-bg" />
-            <Tile label="Tickets sold" value={`${sold}`} note={capacity ? `of ${capacity} across ${list.length} events` : "No events yet"} tone="bg-brand-soft" />
-            <Tile label="Checked in" value={`${checkedIn}`} note={sold ? `${Math.round((checkedIn / sold) * 100)}% of tickets sold` : "Scan tickets at the gate"} tone="bg-surface" />
-            <Tile label="On resale" value={`${listed}`} note="Capped at face value" tone="bg-surface" />
-          </div>
-        )}
+        <Kpis
+          items={
+            events && [
+              { label: "You've earned", value: formatUsdc(revenue), note: <Naira units={revenue} /> },
+              { label: "Tickets bought", value: `${sold}`, note: `of ${capacity} across ${list.length} ${list.length === 1 ? "event" : "events"}` },
+              { label: "Checked in", value: `${checkedIn}`, note: sold ? `${Math.round((checkedIn / sold) * 100)}% of tickets bought` : "Scan tickets at the gate" },
+              { label: "On resale", value: `${listed}`, note: "Never above your price" },
+            ]
+          }
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="card p-5">
@@ -121,17 +118,5 @@ function Overview() {
         <DeleteAccount />
       </div>
     </section>
-  );
-}
-
-function Tile({ label, value, note, tone }: { label: string; value: string; note: React.ReactNode; tone: string }) {
-  return (
-    <div className={`flex min-h-32 flex-col justify-between gap-3 rounded-3xl p-5 ${tone}`}>
-      <p className="text-sm font-semibold opacity-75">{label}</p>
-      <div>
-        <p className="font-display text-[clamp(22px,2.4vw,28px)] leading-none">{value}</p>
-        <p className="mt-1.5 text-xs opacity-75">{note}</p>
-      </div>
-    </div>
   );
 }

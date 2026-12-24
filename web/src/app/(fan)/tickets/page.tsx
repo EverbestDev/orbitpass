@@ -7,6 +7,7 @@ import { PasskeyPanel } from "@/components/passkey-panel";
 import { getEvent, listTickets, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
 import { formatDate, formatUsdc } from "@/lib/format";
 import { EventArt } from "@/components/event-art";
+import { Kpis } from "@/components/kpis";
 
 type Row = { id: bigint; ticket: Ticket; event: OrbitEvent | null };
 
@@ -49,6 +50,17 @@ export default function MyTickets() {
       <div className="wrap">
         <h1 className="font-display text-5xl">My tickets</h1>
         <p className="mt-2 text-muted">Tap a ticket to show its QR at the gate.</p>
+        {rows && rows.length > 0 && (
+          <Kpis
+            className="mt-6"
+            items={[
+              { label: "Tickets", value: `${rows.length}`, note: `for ${new Set(rows.map((r) => r.ticket.event_id)).size} ${new Set(rows.map((r) => r.ticket.event_id)).size === 1 ? "event" : "events"}` },
+              { label: "Ready to use", value: `${rows.filter((r) => r.ticket.status === TicketStatus.Valid && r.ticket.resale_ask === undefined).length}` },
+              { label: "Used", value: `${rows.filter((r) => r.ticket.status === TicketStatus.Used).length}` },
+              { label: "On resale", value: `${rows.filter((r) => r.ticket.resale_ask !== undefined).length}` },
+            ]}
+          />
+        )}
 
         {rows === null && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

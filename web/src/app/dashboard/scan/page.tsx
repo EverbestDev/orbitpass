@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { OrganiserOnly } from "@/components/organiser-only";
+import { useOrganiser } from "@/components/organiser-data";
 import { errorMessage } from "@/lib/errors";
 import { getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus, type ScannedTicket } from "@/lib/orbitpass";
 import { shortAddress } from "@/lib/format";
@@ -51,6 +52,12 @@ function GateScanner() {
   const [verdict, setVerdict] = useState<Verdict>({ kind: "idle" });
   const [manual, setManual] = useState("");
   const [count, setCount] = useState(0);
+  const { events, reload } = useOrganiser();
+  const [openedAt] = useState(() => Date.now() / 1000);
+  // Tonight's event, or the next one coming up.
+  const next = (events ?? [])
+    .filter((e) => Number(e.event.starts_at) > openedAt - 12 * 3600)
+    .sort((a, b) => Number(a.event.starts_at - b.event.starts_at))[0];
   const [cameraOff, setCameraOff] = useState(false);
 
   function bad(title: string, detail: string) {
@@ -79,6 +86,7 @@ function GateScanner() {
       const hash = await passkey.submit(tx);
       signal(true);
       setCount((c) => c + 1);
+      reload();
       setVerdict({ kind: "ok", ticketId, event: event.name, owner: ticket.owner, live: !!signed, hash });
     } catch (err) {
       bad("Couldn't check in", errorMessage(err));
@@ -139,9 +147,22 @@ function GateScanner() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between rounded-3xl bg-brand-soft p-5 lg:flex-col lg:items-start lg:gap-3">
-              <p className="text-sm font-semibold text-brand-text">Checked in this session</p>
-              <p className="font-display text-4xl leading-none lg:text-6xl">{count}</p>
+            <div className="rounded-3xl bg-brand-soft p-5">
+              <p className="truncate text-sm font-semibold text-brand-text">{next ? next.event.name : "No upcoming event"}</p>
+              <p className="mt-2 font-display text-4xl leading-none">
+                {next ? `${next.checkedIn} of ${next.event.sold}` : "0"}
+              </p>
+              <p className="mt-1 text-xs text-brand-text">checked in</p>
+              <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-brand-text/15 pt-4">
+                <div>
+                  <dt className="text-xs text-brand-text">Still to come</dt>
+                  <dd className="font-display text-2xl">{next ? next.event.sold - next.checkedIn : 0}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-brand-text">Scanned by you</dt>
+                  <dd className="font-display text-2xl">{count}</dd>
+                </div>
+              </dl>
             </div>
             <form
               className="card flex flex-col gap-3 p-5"

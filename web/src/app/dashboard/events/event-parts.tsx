@@ -66,9 +66,9 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-3">
-        <Stat label="Sold" value={`${event.sold}/${event.capacity}`} />
+        <Stat label="Bought" value={`${event.sold}/${event.capacity}`} />
         <div>
-          <Stat label="Revenue" value={formatUsdc(event.price * BigInt(event.sold))} />
+          <Stat label="Earned" value={formatUsdc(event.price * BigInt(event.sold))} />
           <Naira units={event.price * BigInt(event.sold)} className="text-xs text-muted" />
         </div>
         <Stat label="Checked in" value={`${checkedIn}`} />

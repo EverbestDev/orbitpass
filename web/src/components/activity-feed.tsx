@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { eventOf, fetchActivity, ticketEventMap, type Activity } from "@/lib/activity";
+import type { Activity } from "@/lib/activity";
 import { explorerTx } from "@/lib/config";
 import { formatUsdc } from "@/lib/format";
-
-const POLL_MS = 8000;
+import { useActivity } from "./use-activity";
 
 const LABEL: Record<Activity["kind"], (a: Activity) => string> = {
   event_created: () => "Event created",
@@ -44,29 +42,8 @@ export function ActivityFeed({
   title?: string;
   action?: React.ReactNode;
 }) {
-  const [items, setItems] = useState<Activity[] | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const key = eventIds.join(",");
-
-  useEffect(() => {
-    let active = true;
-    const ids = new Set(key.split(",").filter(Boolean).map(Number));
-    const tick = () =>
-      fetchActivity()
-        .then((all) => {
-          if (!active) return;
-          const tickets = ticketEventMap(all);
-          setItems(all.filter((a) => ids.has(eventOf(a, tickets) ?? -1)).slice(0, limit));
-          setNow(Date.now());
-        })
-        .catch(() => active && setItems((prev) => prev ?? []));
-    tick();
-    const timer = setInterval(tick, POLL_MS);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [key, limit]);
+  const { items: all, now } = useActivity(eventIds);
+  const items = all && all.slice(0, limit);
 
   return (
     <div className="card p-5">
