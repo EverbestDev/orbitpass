@@ -121,7 +121,7 @@ export function TicketView({ id }: { id: string }) {
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand">
               {fresh ? "Ticket bought" : used ? "Checked in" : mine ? "Your ticket" : `Ticket #${id}`}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(36px,6vw,60px)] leading-[1.02]">
+            <h1 className="mt-2 font-display text-[clamp(26px,4vw,40px)] leading-[1.02]">
               {used ? "Enjoy the event." : mine ? "You're in." : "Ticket details"}
             </h1>
             <p className="mx-auto mt-2 max-w-[34ch] text-white/70">

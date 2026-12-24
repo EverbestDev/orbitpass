@@ -17,6 +17,16 @@
   --bad: #dc2626;
 }
 
+@theme {
+  --text-lg: 1rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.75rem;
+  --text-5xl: 1.875rem;
+  --text-6xl: 2.25rem;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -100,8 +110,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding-inline: 1.25rem;
+  min-height: 44px;
+  padding-inline: 1.125rem;
+  font-size: 14px;
   border-radius: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -272,7 +283,7 @@
 
 @keyframes menu-in {
   from {
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   to {
     transform: none;

@@ -100,7 +100,7 @@ export function EventView({ eventId }: { eventId: number }) {
             <EventArt id={eventId} name={event.name} className="absolute inset-0" />
             <div className="relative flex min-h-[300px] flex-col justify-end gap-3 bg-gradient-to-t from-black/70 via-black/20 to-transparent p-6 text-white sm:min-h-[380px] sm:p-10">
               <span className="rise w-fit rounded-full bg-brand px-3 py-1 text-sm font-bold text-ink">{badge}</span>
-              <h1 className="rise max-w-[18ch] font-display text-[clamp(36px,6.5vw,76px)] leading-[1.02] break-words" style={{ "--d": "60ms" } as React.CSSProperties}>
+              <h1 className="rise max-w-[18ch] font-display text-[clamp(28px,4.6vw,52px)] leading-[1.02] break-words" style={{ "--d": "60ms" } as React.CSSProperties}>
                 {event.name}
               </h1>
               <p className="rise flex items-center gap-2 text-lg text-white/85" style={{ "--d": "120ms" } as React.CSSProperties}>

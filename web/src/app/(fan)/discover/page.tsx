@@ -33,7 +33,7 @@ export default function Discover() {
   return (
     <section className="band">
       <div className="wrap">
-        <h1 className="font-display text-[clamp(36px,5vw,52px)] leading-[1.05]">Discover</h1>
+        <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Discover</h1>
         <p className="mt-1 text-muted">Events on sale now. Buy with Face ID or fingerprint, no wallet app needed.</p>
 
         {failed && <p className="mt-8 text-muted">Couldn&apos;t reach Stellar just now. Try again in a moment.</p>}

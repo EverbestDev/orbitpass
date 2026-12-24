@@ -64,7 +64,7 @@ export function TicketStub({
                 <span>Admit one</span>
               )}
             </div>
-            <h3 className="mt-3 font-display text-[clamp(26px,5vw,34px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
+            <h3 className="mt-3 font-display text-[clamp(20px,3vw,26px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
               {title}
             </h3>
             <p className="mt-2 text-sm text-white/85">{date}</p>

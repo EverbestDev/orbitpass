@@ -73,7 +73,7 @@ export default function Home() {
             </div>
 
             <h1
-              className="rise mt-6 max-w-[14ch] font-display text-[clamp(40px,6.5vw,80px)] leading-[1.02]"
+              className="rise mt-6 max-w-[14ch] font-display text-[clamp(34px,5vw,58px)] leading-[1.02]"
               style={{ "--d": "80ms" } as React.CSSProperties}
             >
               Tickets fans buy with a <span className="text-brand">glance</span>
@@ -125,7 +125,7 @@ export default function Home() {
           <div className="dark-band flex flex-col justify-between gap-8 overflow-hidden rounded-[24px] p-6 sm:p-8 md:row-span-2">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand">Screenshot-proof</p>
-              <p className="mt-3 font-display text-[clamp(30px,4vw,44px)] leading-[1.05]">Screenshots don&apos;t get in.</p>
+              <p className="mt-3 font-display text-[clamp(24px,3vw,34px)] leading-[1.05]">Screenshots don&apos;t get in.</p>
               <p className="mt-3 max-w-[40ch] text-white/70">
                 Each ticket QR is signed by the fan&apos;s own phone and changes every 10 seconds. At the gate, the Stellar contract checks the
                 signature and refuses codes over a minute old or from any other device.
@@ -162,7 +162,7 @@ export default function Home() {
 
       <section className="band bg-surface">
         <div className="wrap">
-          <h2 className="max-w-[18ch] font-display text-[clamp(30px,5vw,48px)] leading-[1.05]">
+          <h2 className="max-w-[18ch] font-display text-[clamp(24px,3.4vw,36px)] leading-[1.05]">
             From WhatsApp link to the gate in four steps
           </h2>
           <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -180,7 +180,7 @@ export default function Home() {
 
       <section className="band">
         <div className="wrap">
-          <h2 className="max-w-[20ch] font-display text-[clamp(30px,5vw,48px)] leading-[1.05]">Why fans and organisers switch</h2>
+          <h2 className="max-w-[20ch] font-display text-[clamp(24px,3.4vw,36px)] leading-[1.05]">Why fans and organisers switch</h2>
           <div className="mt-8 overflow-x-auto rounded-3xl border border-line">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
@@ -208,7 +208,7 @@ export default function Home() {
 
       <section className="band !pt-0">
         <div className="wrap dark-band grid-lines flex flex-col items-center gap-6 rounded-[32px] px-6 py-16 text-center">
-          <h2 className="max-w-[20ch] font-display text-[clamp(30px,5vw,52px)] leading-[1.05]">
+          <h2 className="max-w-[20ch] font-display text-[clamp(24px,3.4vw,38px)] leading-[1.05]">
             Your next event, sold out without the touts
           </h2>
           <div className="flex flex-wrap justify-center gap-3">

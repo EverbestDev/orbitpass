@@ -25,7 +25,7 @@ export default function SignIn() {
   return (
     <section className="glow band">
       <div className="wrap max-w-[960px]">
-        <h1 className="text-center font-display text-[clamp(36px,6vw,56px)] leading-[1.05]">Sign in to OrbitPass</h1>
+        <h1 className="text-center font-display text-[clamp(26px,4vw,38px)] leading-[1.05]">Sign in to OrbitPass</h1>
         <p className="mx-auto mt-3 max-w-[32rem] text-center text-muted">
           One pass for everything. Fans and organisers both sign in with Face ID or a fingerprint, with no password to remember.
         </p>

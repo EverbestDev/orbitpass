@@ -18,13 +18,13 @@ export function QuickCreate() {
       <label htmlFor="quick-name" className="sr-only">Event name</label>
       <input
         id="quick-name"
-        className="w-full rounded-[12px] border border-[#dfe3d6] bg-bg px-5 py-4 text-[17px] text-ink placeholder:text-muted outline-none focus:border-brand-text"
+        className="w-full rounded-[12px] border border-[#dfe3d6] bg-bg px-5 py-4 text-[15px] text-ink placeholder:text-muted outline-none focus:border-brand-text"
         placeholder="Event name, e.g. Lagos Tech Fest"
         value={name}
         onChange={(e) => setName(e.target.value)}
         maxLength={60}
       />
-      <button className="btn btn-brand mt-2.5 w-full !min-h-[54px] !rounded-[12px] text-[17px]">
+      <button className="btn btn-brand mt-2.5 w-full !min-h-[54px] !rounded-[12px] text-[15px]">
         Create event <span aria-hidden>→</span>
       </button>
     </form>
