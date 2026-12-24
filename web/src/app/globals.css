@@ -266,6 +266,19 @@
   }
 }
 
+.site-menu[open] {
+  animation: menu-in 0.25s ease-out both;
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

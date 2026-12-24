@@ -9,6 +9,12 @@ const base = {
   "aria-hidden": true,
 };
 
+export const MenuIcon = () => (
+  <svg {...base}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+
 export const GridIcon = () => (
   <svg {...base}>
     <rect x="3" y="3" width="7" height="7" rx="2" />

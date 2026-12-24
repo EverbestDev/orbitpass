@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { HeaderAccount } from "./header-account";
 import { Wordmark } from "./logo";
+import { SiteMenu } from "./site-menu";
 
 const links = [
   { href: "/discover", label: "Discover" },
@@ -15,7 +17,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="OrbitPass home">
           <Wordmark />
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-3">
+        <nav className="flex items-center gap-2 sm:gap-3">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -29,6 +31,9 @@ export function SiteHeader() {
           <Link href="/dashboard/events#new" className="btn btn-brand hidden !min-h-[44px] !px-4 text-sm sm:inline-flex">
             Create event <span aria-hidden>→</span>
           </Link>
+          <Suspense fallback={<span className="w-[46px]" />}>
+            <SiteMenu />
+          </Suspense>
         </nav>
       </div>
     </header>
