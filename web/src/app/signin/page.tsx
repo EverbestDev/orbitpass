@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useAccount } from "@/components/account-provider";
 import { PasskeyPanel } from "@/components/passkey-panel";
+
+const MAX_WAIT_MS = 4000;
 
 const roles = [
   {
@@ -20,7 +24,30 @@ const roles = [
 ];
 
 export default function SignIn() {
-  const { status } = useAccount();
+  const { status, home } = useAccount();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (home) {
+      router.replace(home);
+      return;
+    }
+    const timer = setTimeout(() => router.replace("/discover"), MAX_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [status, home, router]);
+
+  if (status === "ready") {
+    return (
+      <section className="band" role="status">
+        <span className="sr-only">Signing you in…</span>
+        <div className="wrap">
+          <div className="shimmer h-10 w-48 rounded-xl" />
+          <div className="shimmer mt-6 h-64 rounded-3xl" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="glow band">
@@ -42,14 +69,7 @@ export default function SignIn() {
               </Link>
             ))}
           </div>
-          {status === "ready" ? (
-            <div className="card flex flex-col justify-center gap-2 p-6">
-              <p className="font-display text-2xl">You&apos;re signed in</p>
-              <p className="text-sm text-muted">Pick where you want to go on the left.</p>
-            </div>
-          ) : (
-            <PasskeyPanel purpose="New here? Continue creates your pass in seconds." />
-          )}
+          <PasskeyPanel purpose="New here? Continue creates your pass in seconds." />
         </div>
       </div>
     </section>

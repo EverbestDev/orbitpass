@@ -12,6 +12,7 @@ type AccountState = {
   status: Status;
   balance: bigint | null;
   runsEvents: boolean;
+  home: string | null;
   setRunsEvents: (owner: string, value: boolean) => void;
   busy: boolean;
   error: string | null;
@@ -90,6 +91,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     status,
     balance,
     runsEvents: organiser?.owner === address && organiser.value,
+    // Where to land after sign-in; null until we know if they run events.
+    home: address && organiser?.owner === address ? (organiser.value ? "/dashboard" : "/discover") : null,
     setRunsEvents,
     busy,
     error,
