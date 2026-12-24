@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
+import { DeleteAccount } from "@/components/delete-account";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Naira } from "@/components/naira";
 import { explorerContract } from "@/lib/config";
@@ -64,7 +65,8 @@ export default function Account() {
             </p>
           </div>
 
-          <SignOutButton className="btn btn-ghost text-bad" />
+          <SignOutButton className="btn btn-ghost" />
+          <DeleteAccount />
         </div>
       </div>
     </section>

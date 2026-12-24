@@ -18,6 +18,7 @@ type AccountState = {
   signIn: () => Promise<void>;
   create: (name: string) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   refreshBalance: () => Promise<void>;
   topUp: () => Promise<void>;
 };
@@ -112,6 +113,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         setBalance(null);
         setStatus("signed-out");
       }),
+    deleteAccount: async () => {
+      await (await import("@/lib/passkey")).deleteAccount(address!);
+      setAddress(null);
+      setBalance(null);
+      setStatus("signed-out");
+    },
     topUp: () =>
       run(async () => {
         const res = await fetch("/api/faucet", {

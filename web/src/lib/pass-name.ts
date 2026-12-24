@@ -4,6 +4,10 @@ export function saveName(address: string, name: string) {
   localStorage.setItem(KEY + address, name);
 }
 
+export function forgetName(address: string) {
+  localStorage.removeItem(KEY + address);
+}
+
 export function savedName(address: string): string | null {
   return localStorage.getItem(KEY + address);
 }

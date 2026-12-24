@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useOrganiser } from "@/components/organiser-data";
 import { OrganiserOnly } from "@/components/organiser-only";
+import { DeleteAccount } from "@/components/delete-account";
 import { ActivityFeed } from "@/components/activity-feed";
 import { Naira } from "@/components/naira";
 import { EventArt } from "@/components/event-art";
@@ -116,6 +117,8 @@ function Overview() {
             />
           )}
         </div>
+
+        <DeleteAccount />
       </div>
     </section>
   );

@@ -4,11 +4,12 @@ import { IndexedDBStorage, RelayerClient, SmartAccountKit, type TransactionResul
 import type { contract } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, RPC_URL } from "./config";
 import { UserError } from "./errors";
-import { nameFromHandle, nameFromNickname, savedName, saveName } from "./pass-name";
+import { forgetName, nameFromHandle, nameFromNickname, savedName, saveName } from "./pass-name";
 
 const ACCOUNT_WASM_HASH = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1";
 const WEBAUTHN_VERIFIER = "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F";
 
+const storage = new IndexedDBStorage();
 let kit: SmartAccountKit | undefined;
 let pendingCover: string | null = null;
 
@@ -36,7 +37,7 @@ export function getKit(): SmartAccountKit {
     relayerUrl: relayerUrl(),
     // Our route falls back to chain data when the hosted Mercury indexer is down.
     indexerUrl: `${window.location.origin}/api/indexer`,
-    storage: new IndexedDBStorage(),
+    storage,
     rpName: "OrbitPass",
   });
   return kit;
@@ -95,6 +96,20 @@ export async function createAccount(name: string): Promise<string> {
 }
 
 export async function signOut() {
+  await getKit().disconnect();
+}
+
+// The Stellar account can't be erased, so this removes every way back into it from this device.
+export async function deleteAccount(address: string) {
+  const own = await storage.getByContract(address);
+  const passkeys = window.PublicKeyCredential as unknown as
+    | { signalUnknownCredential?: (o: { rpId: string; credentialId: string }) => Promise<void> }
+    | undefined;
+  for (const { credentialId } of own) {
+    await passkeys?.signalUnknownCredential?.({ rpId: window.location.hostname, credentialId }).catch(() => {});
+    await storage.delete(credentialId);
+  }
+  forgetName(address);
   await getKit().disconnect();
 }
 
