@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAccount } from "@/components/account-provider";
-import { PasskeyPanel } from "@/components/passkey-panel";
+import { SignInSplit } from "@/components/sign-in-split";
 import { getEvent, listTickets, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
 import { formatDate, formatUsdc } from "@/lib/format";
 import { EventArt } from "@/components/event-art";
@@ -33,15 +33,13 @@ export default function MyTickets() {
 
   if (status !== "ready") {
     return (
-      <section className="band">
-        <div className="wrap max-w-[480px]">
-          <h1 className="font-display text-5xl">My tickets</h1>
-          <p className="mb-6 mt-2 text-muted">
-            Lost the page or forgot to screenshot? Your tickets are saved to your pass. Sign in to see them.
-          </p>
-          <PasskeyPanel returning purpose="Use the same Face ID or fingerprint you bought with." />
-        </div>
-      </section>
+      <SignInSplit
+        returning
+        show="ticket"
+        title="My tickets"
+        body="Your tickets are saved to your pass, so you can't lose them. Sign in to see them."
+        purpose="Use the same Face ID or fingerprint you bought with."
+      />
     );
   }
 

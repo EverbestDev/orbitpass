@@ -2,7 +2,8 @@
 
 import { Suspense, type ReactNode } from "react";
 import { useAccount } from "@/components/account-provider";
-import { AccountChip, PasskeyPanel } from "@/components/passkey-panel";
+import { AccountChip } from "@/components/passkey-panel";
+import { SignInSplit } from "@/components/sign-in-split";
 import { AppTabs, type Tab } from "@/components/app-tabs";
 import { OrganiserProvider } from "@/components/organiser-data";
 import { CalendarIcon, GridIcon, PulseIcon, ScanIcon } from "@/components/icons";
@@ -27,16 +28,13 @@ export default function OrganiserLayout({ children }: { children: ReactNode }) {
 
   if (status !== "ready" || !address) {
     return (
-      <section className="band">
-        <div className="wrap max-w-[480px]">
-          <p className="text-sm font-bold uppercase tracking-wider text-brand-text">For organisers</p>
-          <h1 className="mt-1 font-display text-5xl">Sell tickets in USDC.</h1>
-          <p className="mb-6 mt-2 text-muted">
-            Create an event, share the link on WhatsApp, and get paid instantly on Stellar. Sign in with a passkey to start.
-          </p>
-          <PasskeyPanel returning purpose="Organisers sign in with a passkey too. Your sales land in this account." />
-        </div>
-      </section>
+      <SignInSplit
+        returning
+        show="sales"
+        title="Sell tickets and get paid as they sell"
+        body="Create an event, share the link on WhatsApp and watch sales come in. Each payment lands in your account straight away, in USDC."
+        purpose="Sign in with the pass you use for your events."
+      />
     );
   }
 
