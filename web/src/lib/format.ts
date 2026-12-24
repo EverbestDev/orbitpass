@@ -15,11 +15,14 @@ export function formatUsdc(units: bigint): string {
 
 export function formatDate(unixSeconds: bigint | number): string {
   const date = new Date(Number(unixSeconds) * 1000);
+  const now = new Date();
+  // Show the year for old or far-off dates, so a wrong year is easy to spot
+  const farAway = Math.abs(date.getTime() - now.getTime()) > 180 * 86_400_000;
   return new Intl.DateTimeFormat("en-NG", {
     weekday: "short",
     day: "numeric",
     month: "short",
-    year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+    year: farAway || date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
     hour: "numeric",
     minute: "2-digit",
     // Link previews render on a UTC server, so use Nigerian time there
