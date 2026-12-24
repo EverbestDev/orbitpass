@@ -218,6 +218,7 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
     try {
       const startsAt = Math.floor(new Date(form.date).getTime() / 1000);
       if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new UserError("That date has already passed. Pick a later one.");
+      if (currency === "NGN" && !rate) throw new UserError("Today's naira rate is still loading. Try again in a moment, or switch the price to dollars.");
       if (!usdcPrice || Number(usdcPrice) <= 0) throw new UserError("Enter a price above zero.");
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
