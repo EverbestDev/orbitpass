@@ -1,14 +1,31 @@
 "use client";
 
-import { IndexedDBStorage, SmartAccountKit, type TransactionResult } from "smart-account-kit";
+import { IndexedDBStorage, RelayerClient, SmartAccountKit, type TransactionResult } from "smart-account-kit";
 import type { contract } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, RPC_URL } from "./config";
+import { UserError } from "./errors";
 import { nameFromHandle, nameFromNickname, savedName, saveName } from "./pass-name";
 
 const ACCOUNT_WASM_HASH = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1";
 const WEBAUTHN_VERIFIER = "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F";
 
 let kit: SmartAccountKit | undefined;
+let pendingCover: string | null = null;
+
+const relayerUrl = () => process.env.NEXT_PUBLIC_RELAYER_URL ?? `${window.location.origin}/api/relay`;
+
+// Same request as the kit's relayer client, plus the event picture.
+class CoverRelayer extends RelayerClient {
+  async send(func: string, auth: string[]) {
+    const res = await fetch(relayerUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ func, auth, cover: pendingCover }),
+    });
+    const body = await res.json().catch(() => null);
+    return { success: !!body?.success, hash: body?.data?.hash, status: body?.data?.status, error: body?.error ?? "Couldn't reach OrbitPass" };
+  }
+}
 
 export function getKit(): SmartAccountKit {
   kit ??= new SmartAccountKit({
@@ -16,7 +33,7 @@ export function getKit(): SmartAccountKit {
     networkPassphrase: NETWORK_PASSPHRASE,
     accountWasmHash: ACCOUNT_WASM_HASH,
     webauthnVerifierAddress: WEBAUTHN_VERIFIER,
-    relayerUrl: process.env.NEXT_PUBLIC_RELAYER_URL ?? `${window.location.origin}/api/relay`,
+    relayerUrl: relayerUrl(),
     // Our route falls back to chain data when the hosted Mercury indexer is down.
     indexerUrl: `${window.location.origin}/api/indexer`,
     storage: new IndexedDBStorage(),
@@ -62,7 +79,7 @@ export async function signIn(): Promise<string> {
     () => getKit().connectWallet({ prompt: true }),
     (n) => (name = n ?? name),
   );
-  if (!result) throw new Error("No passkey found on this device. Create one instead.");
+  if (!result) throw new UserError("We couldn't find a pass on this device. Create a new one instead.");
   if (name) saveName(result.contractId, name);
   return result.contractId;
 }
@@ -83,6 +100,20 @@ export async function signOut() {
 
 export function simulationSource(): string {
   return getKit().deployerPublicKey;
+}
+
+export async function submitWithCover<T>(tx: contract.AssembledTransaction<T>, cover: string | null, onSigned?: () => void): Promise<string> {
+  if (!cover) return submit(tx, onSigned);
+  const k = getKit() as { relayer: RelayerClient | null };
+  const original = k.relayer;
+  pendingCover = cover.slice(cover.indexOf(",") + 1);
+  k.relayer = new CoverRelayer(relayerUrl());
+  try {
+    return await submit(tx, onSigned);
+  } finally {
+    k.relayer = original;
+    pendingCover = null;
+  }
 }
 
 export async function submit<T>(tx: contract.AssembledTransaction<T>, onSigned?: () => void): Promise<string> {

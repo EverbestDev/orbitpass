@@ -1,4 +1,5 @@
 import { eventArt } from "@/lib/event-art";
+import { CoverImage } from "./cover-image";
 
 type Props = {
   id: number | bigint;
@@ -43,6 +44,7 @@ export function EventArt({ id, name, className = "", showInitials = true }: Prop
           {art.initials}
         </span>
       )}
+      <CoverImage id={id} />
     </div>
   );
 }

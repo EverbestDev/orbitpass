@@ -5,11 +5,14 @@ import type { contract } from "@stellar/stellar-sdk";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { FingerprintIcon } from "@/components/passkey-panel";
-import { errorMessage, orbitpass, returnValue, type OrbitEvent } from "@/lib/orbitpass";
+import { errorMessage, UserError } from "@/lib/errors";
+import { orbitpass, returnValue, type OrbitEvent } from "@/lib/orbitpass";
 import type { OrgEvent } from "@/components/organiser-data";
 import { formatDate, formatUsdc, toUnits } from "@/lib/format";
 import { Naira, useNgnRate } from "@/components/naira";
 import { EventArt } from "@/components/event-art";
+import { CoverPicker } from "@/components/cover-picker";
+import { coverSaved, coversOn, coverVersion } from "@/lib/cover";
 import { TxSheet, useTx } from "@/components/tx-sheet";
 
 export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; onChanged: () => void; manage?: boolean }) {
@@ -20,13 +23,15 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function send(label: string, build: (c: Awaited<ReturnType<typeof orbitpass>>) => Promise<contract.AssembledTransaction<unknown>>) {
+  async function send(label: string, build: (c: Awaited<ReturnType<typeof orbitpass>>) => Promise<contract.AssembledTransaction<unknown>>, cover: string | null = null) {
     setBusy(label);
     setError(null);
     try {
       const passkey = await import("@/lib/passkey");
-      await passkey.submit(await build(await orbitpass(passkey.simulationSource())));
+      await passkey.submitWithCover(await build(await orbitpass(passkey.simulationSource())), cover);
+      if (cover) coverVersion.bump();
       setEditing(false);
+      if (cover && !(await coverSaved(id))) setError("Your event is saved, but the picture wasn't. Try adding it again.");
       onChanged();
     } catch (err) {
       setError(errorMessage(err));
@@ -99,10 +104,11 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
 
       {editing && (
         <EditEvent
+          id={id}
           event={event}
           busy={busy === "edit"}
-          onSave={(name, capacity, startsAt) =>
-            send("edit", (c) => c.update_event({ organizer: address!, event_id: id, name, capacity, starts_at: startsAt }))
+          onSave={(name, capacity, startsAt, cover) =>
+            send("edit", (c) => c.update_event({ organizer: address!, event_id: id, name, capacity, starts_at: startsAt }), cover)
           }
         />
       )}
@@ -117,18 +123,21 @@ function toLocalInput(unix: bigint) {
 }
 
 function EditEvent({
+  id,
   event,
   busy,
   onSave,
 }: {
+  id: number;
   event: OrbitEvent;
   busy: boolean;
-  onSave: (name: string, capacity: number, startsAt: bigint) => void;
+  onSave: (name: string, capacity: number, startsAt: bigint, cover: string | null) => void;
 }) {
   const [name, setName] = useState(event.name);
   const [capacity, setCapacity] = useState(String(event.capacity));
   const [date, setDate] = useState(() => toLocalInput(event.starts_at));
   const [dateError, setDateError] = useState("");
+  const [cover, setCover] = useState<string | null>(null);
 
   return (
     <form
@@ -141,7 +150,7 @@ function EditEvent({
           return setDateError("That date has already passed. Check the year.");
         }
         setDateError("");
-        onSave(name.trim(), Number(capacity), BigInt(startsAt));
+        onSave(name.trim(), Number(capacity), BigInt(startsAt), cover);
       }}
     >
       <Field id={`edit-name-${event.name}`} label="Event name">
@@ -155,6 +164,11 @@ function EditEvent({
           <input id={`edit-date-${event.name}`} className="field" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
       </div>
+      {coversOn && (
+        <CoverPicker id={`edit-cover-${id}`} value={cover} onChange={setCover}>
+          <EventArt id={id} name={event.name} showInitials={false} className="absolute inset-0" />
+        </CoverPicker>
+      )}
       {dateError && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{dateError}</p>}
       <p className="text-xs text-muted">The price can&apos;t change after launch, so early buyers and resale caps stay fair.</p>
       <button className="btn btn-ink" disabled={busy}>
@@ -186,19 +200,20 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
   const usdcPrice =
     currency === "USDC" ? form.price : rate && Number(form.price) > 0 ? (Number(form.price) / rate).toFixed(2) : "";
   const { tx, start, step, fail, close } = useTx();
-  const [done, setDone] = useState<{ id: number; name: string; hash: string } | null>(null);
+  const [cover, setCover] = useState<string | null>(null);
+  const [done, setDone] = useState<{ id: number; name: string; hash: string; coverMissing: boolean } | null>(null);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!address) return;
+    if (!address || tx) return;
     start("Creating your event", "Checking the details");
     try {
       const startsAt = Math.floor(new Date(form.date).getTime() / 1000);
-      if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new Error("Pick a date in the future");
-      if (!usdcPrice || Number(usdcPrice) <= 0) throw new Error("Enter a price");
+      if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new UserError("That date has already passed. Pick a later one.");
+      if (!usdcPrice || Number(usdcPrice) <= 0) throw new UserError("Enter a price above zero.");
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
       const assembled = await client.create_event({
@@ -209,9 +224,12 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
         starts_at: BigInt(startsAt),
       });
       step("sign");
-      const hash = await passkey.submit(assembled, () => step("chain"));
+      const hash = await passkey.submitWithCover(assembled, cover, () => step("chain"));
       const id = await returnValue<number>(hash);
-      setDone({ id: Number(id), name: form.name.trim(), hash });
+      const coverMissing = !!cover && !(await coverSaved(Number(id)).catch(() => false));
+      coverVersion.bump();
+      setCover(null);
+      setDone({ id: Number(id), name: form.name.trim(), hash, coverMissing });
       step("done", { hash });
       onCreated();
     } catch (err) {
@@ -261,6 +279,7 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
       <Field id="ev-date" label="Starts">
         <input id="ev-date" className="field" required type="datetime-local" value={form.date} onChange={set("date")} />
       </Field>
+      {coversOn && <CoverPicker id="ev-cover" value={cover} onChange={setCover} />}
       <button className="btn btn-ink" disabled={!!tx}>
         <FingerprintIcon />
         Create event
@@ -274,6 +293,7 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
               <EventArt id={done.id} name={done.name} className="h-32 w-full rounded-2xl" />
               <p className="font-display text-3xl">Your event is live</p>
               <p className="text-muted">{done.name} is on Stellar. Share the link and sales show up on your dashboard.</p>
+              {done.coverMissing && <p className="text-sm font-semibold text-bad">The picture didn&apos;t save. Open Manage and add it with Edit.</p>}
               <div className="mt-2 grid w-full gap-2">
                 <a
                   className="btn btn-brand"
