@@ -47,23 +47,6 @@ interface TokenMethods {
   balance(a: { id: string }): Tx<bigint>;
 }
 
-export const ERRORS: Record<number, string> = {
-  1: "Event not found",
-  2: "Ticket not found",
-  3: "Sold out",
-  4: "This event has already started",
-  5: "Sales are closed for this event",
-  6: "Only the organiser can check tickets in",
-  7: "Only the ticket owner can do that",
-  8: "This ticket has already been used",
-  9: "Resale price can't be above face value",
-  10: "This ticket isn't listed for resale",
-  11: "Enter a valid price",
-  12: "Capacity must be at least 1",
-  13: "This ticket is screenshot-protected. Ask the holder to open their live QR",
-  14: "This QR has expired. Ask the holder to show the live one on their phone",
-};
-
 const opts = (publicKey?: string): contract.ClientOptions => ({
   contractId: CONTRACT_ID,
   rpcUrl: RPC_URL,
@@ -135,14 +118,6 @@ export async function returnValue<T>(hash: string): Promise<T | undefined> {
   const value = scValToNative(res.returnValue);
   // Result<T, Error> comes back as the plain value on success.
   return value as T;
-}
-
-export function errorMessage(err: unknown): string {
-  const text = err instanceof Error ? err.message : String(err);
-  const code = text.match(/Error\(Contract, #(\d+)\)/)?.[1];
-  if (code && ERRORS[Number(code)]) return ERRORS[Number(code)];
-  if (/NotAllowedError|AbortError|cancel/i.test(text)) return "Face ID or fingerprint prompt was cancelled";
-  return text.length > 160 ? `${text.slice(0, 160)}…` : text;
 }
 
 export const ticketQr = (ticketId: bigint | number) => `orbitpass:${CONTRACT_ID}:${ticketId}`;

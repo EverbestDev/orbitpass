@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { getUsdcBalance, errorMessage, listEvents } from "@/lib/orbitpass";
+import { errorMessage } from "@/lib/errors";
+import { getUsdcBalance, listEvents } from "@/lib/orbitpass";
 
 type Status = "loading" | "signed-out" | "ready";
 

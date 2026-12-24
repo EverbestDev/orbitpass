@@ -9,10 +9,13 @@ import { EventArt } from "@/components/event-art";
 
 type Item = { id: number; event: OrbitEvent };
 
+// Leftover test event whose passkey is gone, so its sales can't be paused.
+const HIDDEN = new Set([5]);
+
 async function fetchUpcoming(): Promise<Item[]> {
   const now = BigInt(Math.floor(Date.now() / 1000));
   return (await listEvents())
-    .filter(({ event }) => event.active && event.starts_at > now && event.sold < event.capacity)
+    .filter(({ id, event }) => !HIDDEN.has(id) && event.active && event.starts_at > now && event.sold < event.capacity)
     .sort((a, b) => Number(a.event.starts_at - b.event.starts_at));
 }
 
@@ -36,7 +39,7 @@ export default function Discover() {
         <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Discover</h1>
         <p className="mt-1 text-muted">Events on sale now. Buy with Face ID or fingerprint, no wallet app needed.</p>
 
-        {failed && <p className="mt-8 text-muted">Couldn&apos;t reach Stellar just now. Try again in a moment.</p>}
+        {failed && <p className="mt-8 text-muted">We couldn&apos;t load events. Check your internet and try again.</p>}
         {!failed && items === null && (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (

@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
 import { OrganiserOnly } from "@/components/organiser-only";
-import { errorMessage, getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus, type ScannedTicket } from "@/lib/orbitpass";
+import { errorMessage } from "@/lib/errors";
+import { getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus, type ScannedTicket } from "@/lib/orbitpass";
 import { shortAddress } from "@/lib/format";
 import { explorerTx } from "@/lib/config";
 
@@ -87,7 +88,7 @@ function GateScanner() {
   function onCode(raw: string) {
     if (verdict.kind !== "idle") return;
     const scanned = parseTicketQr(raw);
-    if (!scanned) return bad("Not an OrbitPass QR", "This code isn't a ticket for this contract.");
+    if (!scanned) return bad("Not an OrbitPass QR", "This code isn't an OrbitPass ticket.");
     checkIn(scanned);
   }
 

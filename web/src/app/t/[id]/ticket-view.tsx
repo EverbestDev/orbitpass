@@ -10,7 +10,8 @@ import { Buffer } from "buffer";
 import { TicketStub } from "@/components/ticket-stub";
 import { Confetti, TxSheet, useTx } from "@/components/tx-sheet";
 import { devicePublicKey, QR_PERIOD, useLiveQr } from "@/components/use-live-qr";
-import { errorMessage, getEvent, getTicket, orbitpass, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
+import { errorMessage } from "@/lib/errors";
+import { getEvent, getTicket, orbitpass, TicketStatus, type OrbitEvent, type Ticket } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, shortAddress, toUnits } from "@/lib/format";
 import { CONTRACT_ID, explorerContract, explorerTx } from "@/lib/config";
 
