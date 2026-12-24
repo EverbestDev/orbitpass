@@ -139,7 +139,7 @@ export function TicketView({ id }: { id: string }) {
           <div className="rise flex w-full justify-center" style={{ "--d": "120ms" } as React.CSSProperties}>
             <TicketStub
               title={event.name}
-              date={formatDate(event.starts_at)}
+              date={`${formatDate(event.starts_at)} · ${event.venue}`}
               price={formatUsdc(ticket.face_price)}
               ticketNo={ticketId.toString().padStart(4, "0")}
               holder={mine ? "You" : shortAddress(ticket.owner)}

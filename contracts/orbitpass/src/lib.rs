@@ -9,6 +9,9 @@ const TTL_THRESHOLD: u32 = 30 * DAY_IN_LEDGERS;
 const TTL_EXTEND_TO: u32 = 120 * DAY_IN_LEDGERS;
 const QR_MAX_AGE_SECS: u64 = 60;
 const QR_CLOCK_SKEW_SECS: u64 = 30;
+const MAX_NAME_BYTES: u32 = 240;
+const MAX_VENUE_BYTES: u32 = 480;
+const MAX_DETAILS_BYTES: u32 = 4_000;
 const GATE_PREFIX: &[u8] = b"orbitpass-gate:";
 
 #[contracttype]
@@ -16,6 +19,8 @@ const GATE_PREFIX: &[u8] = b"orbitpass-gate:";
 pub struct Event {
     pub organizer: Address,
     pub name: String,
+    pub venue: String,
+    pub details: String,
     pub price: i128,
     pub capacity: u32,
     pub sold: u32,
@@ -69,6 +74,7 @@ pub enum Error {
     InvalidCapacity = 12,
     SignedQrRequired = 13,
     QrExpired = 14,
+    TextTooLong = 15,
 }
 
 #[contractevent]
@@ -158,6 +164,8 @@ impl OrbitPass {
         organizer: Address,
         event_id: u32,
         name: String,
+        venue: String,
+        details: String,
         capacity: u32,
         starts_at: u64,
     ) -> Result<(), Error> {
@@ -169,7 +177,10 @@ impl OrbitPass {
         if capacity == 0 || capacity < event.sold {
             return Err(Error::InvalidCapacity);
         }
+        check_text(&name, &venue, &details)?;
         event.name = name;
+        event.venue = venue;
+        event.details = details;
         event.capacity = capacity;
         event.starts_at = starts_at;
         save_event(&env, event_id, &event);
@@ -181,6 +192,8 @@ impl OrbitPass {
         env: Env,
         organizer: Address,
         name: String,
+        venue: String,
+        details: String,
         price: i128,
         capacity: u32,
         starts_at: u64,
@@ -192,11 +205,14 @@ impl OrbitPass {
         if capacity == 0 {
             return Err(Error::InvalidCapacity);
         }
+        check_text(&name, &venue, &details)?;
 
         let event_id: u32 = env.storage().instance().get(&DataKey::EventCount).unwrap_or(0) + 1;
         let event = Event {
             organizer: organizer.clone(),
             name,
+            venue,
+            details,
             price,
             capacity,
             sold: 0,
@@ -378,6 +394,13 @@ fn gate_message(env: &Env, ticket_id: u64, issued_at: u64) -> Bytes {
     message.extend_from_array(&ticket_id.to_be_bytes());
     message.extend_from_array(&issued_at.to_be_bytes());
     message
+}
+
+fn check_text(name: &String, venue: &String, details: &String) -> Result<(), Error> {
+    if name.len() > MAX_NAME_BYTES || venue.len() > MAX_VENUE_BYTES || details.len() > MAX_DETAILS_BYTES {
+        return Err(Error::TextTooLong);
+    }
+    Ok(())
 }
 
 fn mark_used(env: &Env, organizer: &Address, ticket_id: u64) -> Result<(), Error> {

@@ -56,7 +56,7 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
           </span>
           <h3 className="text-xl font-bold">{event.name}</h3>
           <p className="text-sm text-muted">
-            {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
+            {event.venue} · {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
           </p>
           </div>
         </div>
@@ -107,8 +107,8 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
           id={id}
           event={event}
           busy={busy === "edit"}
-          onSave={(name, capacity, startsAt, cover) =>
-            send("edit", (c) => c.update_event({ organizer: address!, event_id: id, name, capacity, starts_at: startsAt }), cover)
+          onSave={({ cover, ...changes }) =>
+            send("edit", (c) => c.update_event({ organizer: address!, event_id: id, ...changes }), cover)
           }
         />
       )}
@@ -131,9 +131,11 @@ function EditEvent({
   id: number;
   event: OrbitEvent;
   busy: boolean;
-  onSave: (name: string, capacity: number, startsAt: bigint, cover: string | null) => void;
+  onSave: (changes: Pick<OrbitEvent, "name" | "venue" | "details" | "capacity" | "starts_at"> & { cover: string | null }) => void;
 }) {
   const [name, setName] = useState(event.name);
+  const [venue, setVenue] = useState(event.venue);
+  const [details, setDetails] = useState(event.details);
   const [capacity, setCapacity] = useState(String(event.capacity));
   const [date, setDate] = useState(() => toLocalInput(event.starts_at));
   const [dateError, setDateError] = useState("");
@@ -150,12 +152,13 @@ function EditEvent({
           return setDateError("That date has already passed. Check the year.");
         }
         setDateError("");
-        onSave(name.trim(), Number(capacity), BigInt(startsAt), cover);
+        onSave({ name: name.trim(), venue: venue.trim(), details: details.trim(), capacity: Number(capacity), starts_at: BigInt(startsAt), cover });
       }}
     >
       <Field id={`edit-name-${event.name}`} label="Event name">
         <input id={`edit-name-${event.name}`} className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
+      <VenueAndDetails id={`edit-${id}`} venue={venue} details={details} onVenue={setVenue} onDetails={setDetails} />
       <div className="grid grid-cols-2 gap-3">
         <Field id={`edit-cap-${event.name}`} label={`Capacity (min ${event.sold})`}>
           <input id={`edit-cap-${event.name}`} className="field" type="number" min={Math.max(event.sold, 1)} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
@@ -191,6 +194,8 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
   const { address } = useAccount();
   const [form, setForm] = useState(() => ({
     name: new URLSearchParams(window.location.search).get("name") ?? "",
+    venue: "",
+    details: "",
     price: "15000",
     capacity: "100",
     date: "",
@@ -219,6 +224,8 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
       const assembled = await client.create_event({
         organizer: address,
         name: form.name.trim(),
+        venue: form.venue.trim(),
+        details: form.details.trim(),
         price: toUnits(usdcPrice),
         capacity: Number(form.capacity),
         starts_at: BigInt(startsAt),
@@ -243,6 +250,13 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
       <Field id="ev-name" label="Event name">
         <input id="ev-name" className="field" required maxLength={60} placeholder="Ijebu Tech Meetup" value={form.name} onChange={set("name")} />
       </Field>
+      <VenueAndDetails
+        id="ev"
+        venue={form.venue}
+        details={form.details}
+        onVenue={(venue) => setForm({ ...form, venue })}
+        onDetails={(details) => setForm({ ...form, details })}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Field id="ev-price" label={currency === "NGN" ? "Price (₦)" : "Price (USDC)"}>
           <div className="relative">
@@ -311,6 +325,38 @@ export function CreateEvent({ onCreated }: { onCreated: () => void }) {
         }
       />
     </form>
+  );
+}
+
+function VenueAndDetails({
+  id,
+  venue,
+  details,
+  onVenue,
+  onDetails,
+}: {
+  id: string;
+  venue: string;
+  details: string;
+  onVenue: (value: string) => void;
+  onDetails: (value: string) => void;
+}) {
+  return (
+    <>
+      <Field id={`${id}-venue`} label="Venue">
+        <input id={`${id}-venue`} className="field" required maxLength={120} placeholder="Town Hall, Ijebu Ode" value={venue} onChange={(e) => onVenue(e.target.value)} />
+      </Field>
+      <Field id={`${id}-details`} label="About the event">
+        <textarea
+          id={`${id}-details`}
+          className="field min-h-28 resize-y"
+          maxLength={1000}
+          placeholder="What's happening, who it's for and what to bring"
+          value={details}
+          onChange={(e) => onDetails(e.target.value)}
+        />
+      </Field>
+    </>
   );
 }
 

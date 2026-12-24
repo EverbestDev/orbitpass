@@ -10,6 +10,7 @@ use soroban_sdk::{
 const USDC: i128 = 10_000_000;
 const PRICE: i128 = 25 * USDC;
 const STARTS_AT: u64 = 1_000_000;
+const VENUE: &str = "Town Hall, Ijebu Ode";
 
 struct Setup<'a> {
     env: Env,
@@ -43,6 +44,8 @@ fn create_event(s: &Setup, capacity: u32) -> u32 {
     s.client.create_event(
         &s.organizer,
         &String::from_str(&s.env, "Ijebu Tech Meetup"),
+        &String::from_str(&s.env, VENUE),
+        &String::from_str(&s.env, "Talks and demos."),
         &PRICE,
         &capacity,
         &STARTS_AT,
@@ -181,11 +184,11 @@ fn create_event_validates_input() {
     let s = setup();
     let name = String::from_str(&s.env, "Bad");
     assert_eq!(
-        s.client.try_create_event(&s.organizer, &name, &0, &10, &STARTS_AT),
+        s.client.try_create_event(&s.organizer, &name, &name, &name, &0, &10, &STARTS_AT),
         Err(Ok(Error::InvalidPrice))
     );
     assert_eq!(
-        s.client.try_create_event(&s.organizer, &name, &PRICE, &0, &STARTS_AT),
+        s.client.try_create_event(&s.organizer, &name, &name, &name, &PRICE, &0, &STARTS_AT),
         Err(Ok(Error::InvalidCapacity))
     );
 }
@@ -212,7 +215,7 @@ fn only_organizer_can_manage_event() {
 
     assert_eq!(s.client.try_set_sales_open(&stranger, &event_id, &false), Err(Ok(Error::NotOrganizer)));
     assert_eq!(
-        s.client.try_update_event(&stranger, &event_id, &name, &10, &STARTS_AT),
+        s.client.try_update_event(&stranger, &event_id, &name, &name, &name, &10, &STARTS_AT),
         Err(Ok(Error::NotOrganizer))
     );
 }
@@ -226,11 +229,11 @@ fn update_event_keeps_price_and_respects_sold_count() {
 
     let name = String::from_str(&s.env, "Ijebu Tech Meetup: Day 2");
     assert_eq!(
-        s.client.try_update_event(&s.organizer, &event_id, &name, &1, &STARTS_AT),
+        s.client.try_update_event(&s.organizer, &event_id, &name, &name, &name, &1, &STARTS_AT),
         Err(Ok(Error::InvalidCapacity))
     );
 
-    s.client.update_event(&s.organizer, &event_id, &name, &50, &(STARTS_AT + 3600));
+    s.client.update_event(&s.organizer, &event_id, &name, &name, &name, &50, &(STARTS_AT + 3600));
     let event = s.client.get_event(&event_id);
     assert_eq!(event.name, name);
     assert_eq!(event.capacity, 50);
@@ -303,4 +306,31 @@ fn resale_clears_the_sellers_gate_key() {
     s.client.buy_resale(&fan2, &ticket_id);
 
     assert_eq!(s.client.get_gate_key(&ticket_id), None);
+}
+
+#[test]
+fn venue_and_details_are_saved_and_editable() {
+    let s = setup();
+    let event_id = create_event(&s, 10);
+    assert_eq!(s.client.get_event(&event_id).venue, String::from_str(&s.env, VENUE));
+
+    let name = s.client.get_event(&event_id).name;
+    let venue = String::from_str(&s.env, "Moved to the library");
+    let details = String::from_str(&s.env, "Bring a laptop.");
+    s.client.update_event(&s.organizer, &event_id, &name, &venue, &details, &10, &STARTS_AT);
+
+    let event = s.client.get_event(&event_id);
+    assert_eq!(event.venue, venue);
+    assert_eq!(event.details, details);
+}
+
+#[test]
+fn oversized_details_are_rejected() {
+    let s = setup();
+    let short = String::from_str(&s.env, "ok");
+    let long = String::from_bytes(&s.env, &[b'a'; 4_001]);
+    assert_eq!(
+        s.client.try_create_event(&s.organizer, &short, &short, &long, &PRICE, &10, &STARTS_AT),
+        Err(Ok(Error::TextTooLong))
+    );
 }

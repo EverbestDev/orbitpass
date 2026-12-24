@@ -101,7 +101,7 @@ The app talks to the deployed contract by default, so there is nothing else to d
 ### Contract (optional)
 Needs Rust with the `wasm32v1-none` target and Stellar CLI 30. Run from the repo root:
 ```bash
-cargo test                      # 17 tests
+cargo test                      # 19 tests
 stellar contract build
 stellar contract deploy --wasm target/wasm32v1-none/release/orbitpass.wasm \
   --source admin --network testnet -- --admin admin \
@@ -133,13 +133,13 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 ## Contract API
 | Function | Signer | Purpose |
 |---|---|---|
-| `create_event(organizer, name, price, capacity, starts_at)` | organizer | Create an event, returns its id |
+| `create_event(organizer, name, venue, details, price, capacity, starts_at)` | organizer | Create an event, returns its id |
 | `buy(buyer, event_id)` | buyer | Pay USDC to the organiser and receive a ticket |
 | `check_in(organizer, ticket_id)` | organizer | Mark a ticket used (only for tickets without a live QR) |
 | `set_gate_key(owner, ticket_id, key)` | owner | Register the phone's Ed25519 key for the live QR |
 | `check_in_signed(organizer, ticket_id, issued_at, signature)` | organizer | Verify a live QR on-chain, then mark the ticket used |
 | `set_sales_open(organizer, event_id, open)` | organizer | Pause or resume sales |
-| `update_event(organizer, event_id, name, capacity, starts_at)` | organizer | Edit details; price stays fixed, capacity can't drop below sold |
+| `update_event(organizer, event_id, name, venue, details, capacity, starts_at)` | organizer | Edit details; price stays fixed, capacity can't drop below sold |
 | `list_resale(owner, ticket_id, ask)` | owner | List for resale at or below face value |
 | `cancel_resale(owner, ticket_id)` | owner | Remove a listing |
 | `buy_resale(buyer, ticket_id)` | buyer | Pay the seller and take ownership |
@@ -149,7 +149,7 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 ## Status
 | Feature | Status |
 |---|---|
-| Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade, live QR; 17 tests | Working |
+| Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade, live QR; 19 tests | Working |
 | Live, screenshot-proof QR verified on-chain | Working in tests and on testnet; phone test pending |
 | Face ID sign-up and purchase with sponsored fees | Working (tested on a phone) |
 | Naira prices (live USD to NGN rate) | Working (display and organiser input; on-chain price is USDC) |

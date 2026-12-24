@@ -17,7 +17,7 @@ The app uses the already-deployed contract `CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM
 
 Contract (Rust with `wasm32v1-none`, Stellar CLI 30), from the repo root:
 ```bash
-cargo test               # 17 tests
+cargo test               # 19 tests
 stellar contract build
 ```
 

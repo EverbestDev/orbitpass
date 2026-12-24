@@ -43,7 +43,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               <span>ADMIT ONE</span>
             </div>
             <div style={{ fontSize: name.length > 28 ? 64 : 80, fontWeight: 800, lineHeight: 1.05, marginTop: 18 }}>{name}</div>
-            <div style={{ fontSize: 30, marginTop: 14, opacity: 0.85 }}>{event ? formatDate(event.starts_at) : ""}</div>
+            <div style={{ fontSize: 30, marginTop: 14, opacity: 0.85 }}>{event ? `${formatDate(event.starts_at)} · ${event.venue.length > 40 ? `${event.venue.slice(0, 40)}…` : event.venue}` : ""}</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "36px 56px", flex: 1 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>

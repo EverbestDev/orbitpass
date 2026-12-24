@@ -18,6 +18,7 @@ export const CONTRACT_ERRORS: Record<number, string> = {
   12: "Capacity can't be lower than the tickets already sold.",
   13: "Ask the ticket holder to open the live QR on their phone.",
   14: "This QR is too old. Ask the ticket holder to show the live one on their phone.",
+  15: "That text is too long. Shorten the venue or details.",
 };
 
 const RULES: [RegExp, string][] = [

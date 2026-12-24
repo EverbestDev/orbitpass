@@ -8,6 +8,8 @@ type R<T> = contract.Result<T>;
 export type OrbitEvent = {
   organizer: string;
   name: string;
+  venue: string;
+  details: string;
   price: bigint;
   capacity: number;
   sold: number;
@@ -26,14 +28,14 @@ export type Ticket = {
 export const TicketStatus = { Valid: 0, Used: 1 } as const;
 
 interface OrbitPassMethods {
-  create_event(a: { organizer: string; name: string; price: bigint; capacity: number; starts_at: bigint }): Tx<R<number>>;
+  create_event(a: { organizer: string; name: string; venue: string; details: string; price: bigint; capacity: number; starts_at: bigint }): Tx<R<number>>;
   buy(a: { buyer: string; event_id: number }): Tx<R<bigint>>;
   check_in(a: { organizer: string; ticket_id: bigint }): Tx<R<void>>;
   check_in_signed(a: { organizer: string; ticket_id: bigint; issued_at: bigint; signature: Buffer }): Tx<R<void>>;
   set_gate_key(a: { owner: string; ticket_id: bigint; key: Buffer }): Tx<R<void>>;
   get_gate_key(a: { ticket_id: bigint }): Tx<Buffer | undefined>;
   set_sales_open(a: { organizer: string; event_id: number; open: boolean }): Tx<R<void>>;
-  update_event(a: { organizer: string; event_id: number; name: string; capacity: number; starts_at: bigint }): Tx<R<void>>;
+  update_event(a: { organizer: string; event_id: number; name: string; venue: string; details: string; capacity: number; starts_at: bigint }): Tx<R<void>>;
   list_resale(a: { owner: string; ticket_id: bigint; ask: bigint }): Tx<R<void>>;
   cancel_resale(a: { owner: string; ticket_id: bigint }): Tx<R<void>>;
   buy_resale(a: { buyer: string; ticket_id: bigint }): Tx<R<void>>;

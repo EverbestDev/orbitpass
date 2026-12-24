@@ -8,6 +8,7 @@ import { FingerprintIcon, PasskeyPanel } from "@/components/passkey-panel";
 import { SignOutButton } from "@/components/sign-out-button";
 import { EventArt } from "@/components/event-art";
 import { TxSheet, useTx } from "@/components/tx-sheet";
+import { PinIcon } from "@/components/icons";
 import { errorMessage } from "@/lib/errors";
 import { getEvent, listTickets, orbitpass, returnValue, TicketStatus, type OrbitEvent } from "@/lib/orbitpass";
 import { formatDate, formatUsdc, shortAddress } from "@/lib/format";
@@ -21,6 +22,8 @@ const entrySteps = [
   ["Get a live QR", "Your ticket lives in your account. Its QR changes every 10 seconds and only works on your phone."],
   ["Walk in", "The organiser scans it and the contract checks the signature. Each ticket gets in once."],
 ];
+
+const mapUrl = (venue: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}`;
 
 export function EventView({ eventId }: { eventId: number }) {
   const { address, status, balance, refreshBalance } = useAccount();
@@ -111,6 +114,18 @@ export function EventView({ eventId }: { eventId: number }) {
                 </svg>
                 {formatDate(event.starts_at)}
               </p>
+              <a
+                href={mapUrl(event.venue)}
+                target="_blank"
+                rel="noreferrer"
+                className="rise flex w-fit items-center gap-2 text-lg text-white/85 underline-offset-4 hover:underline"
+                style={{ "--d": "160ms" } as React.CSSProperties}
+              >
+                <span className="size-5 shrink-0">
+                  <PinIcon />
+                </span>
+                {event.venue}
+              </a>
             </div>
           </div>
         </div>
@@ -163,6 +178,13 @@ export function EventView({ eventId }: { eventId: number }) {
           </aside>
 
           <div className="flex flex-col gap-10">
+            {event.details && (
+              <div>
+                <h2 className="font-display text-3xl">About this event</h2>
+                <p className="mt-3 max-w-[65ch] whitespace-pre-line break-words text-muted">{event.details}</p>
+              </div>
+            )}
+
             <div>
               <h2 className="font-display text-3xl">How entry works</h2>
               <ol className="mt-5 grid gap-4 sm:grid-cols-3">

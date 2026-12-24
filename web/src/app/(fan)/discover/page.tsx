@@ -71,7 +71,10 @@ export default function Discover() {
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-5">
                   <p className="font-display text-2xl leading-tight">{event.name}</p>
-                  <p className="text-sm text-muted">{formatDate(event.starts_at)}</p>
+                  <p className="text-sm text-muted">
+                    {formatDate(event.starts_at)}
+                    <span className="block truncate">{event.venue}</span>
+                  </p>
                   <div className="mt-auto flex items-end justify-between gap-3 pt-3">
                     <div>
                       <Naira units={event.price} className="font-display text-xl" />
