@@ -20,6 +20,8 @@ export function formatDate(unixSeconds: bigint | number): string {
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    // Link previews render on a UTC server, so use Nigerian time there
+    timeZone: typeof window === "undefined" ? "Africa/Lagos" : undefined,
   }).format(new Date(Number(unixSeconds) * 1000));
 }
 
