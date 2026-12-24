@@ -13,7 +13,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`flex items-center gap-2 ${className}`}>
       <OrbitMark />
-      <span className="font-display text-xl">orbitpass</span>
+      <span className="font-display text-lg">orbitpass</span>
     </span>
   );
 }
