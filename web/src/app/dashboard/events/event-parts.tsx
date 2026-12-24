@@ -128,13 +128,20 @@ function EditEvent({
   const [name, setName] = useState(event.name);
   const [capacity, setCapacity] = useState(String(event.capacity));
   const [date, setDate] = useState(() => toLocalInput(event.starts_at));
+  const [dateError, setDateError] = useState("");
 
   return (
     <form
       className="mt-5 flex flex-col gap-3 rounded-2xl bg-surface p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(name.trim(), Number(capacity), BigInt(Math.floor(new Date(date).getTime() / 1000)));
+        const startsAt = Math.floor(new Date(date).getTime() / 1000);
+        const moved = date !== toLocalInput(event.starts_at);
+        if (!Number.isFinite(startsAt) || (moved && startsAt * 1000 <= Date.now())) {
+          return setDateError("That date has already passed. Check the year.");
+        }
+        setDateError("");
+        onSave(name.trim(), Number(capacity), BigInt(startsAt));
       }}
     >
       <Field id={`edit-name-${event.name}`} label="Event name">
@@ -148,6 +155,7 @@ function EditEvent({
           <input id={`edit-date-${event.name}`} className="field" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
       </div>
+      {dateError && <p className="rounded-xl bg-bad/10 px-3 py-2 text-sm font-semibold text-bad">{dateError}</p>}
       <p className="text-xs text-muted">The price can&apos;t change after launch, so early buyers and resale caps stay fair.</p>
       <button className="btn btn-ink" disabled={busy}>
         {busy ? "Confirm on your phone…" : "Save changes"}
