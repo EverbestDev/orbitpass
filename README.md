@@ -63,7 +63,9 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 |---|---|
 | OrbitPass contract | [`CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO`](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO) |
 | Event created | [`956994…effaa`](https://stellar.expert/explorer/testnet/tx/956994647395d081794079c27783934e9263d34fdd7a5d3adad221762eaeffaa) |
+| Event created from a passkey smart account, fee paid by the sponsor | [`80ac79…777e4`](https://stellar.expert/explorer/testnet/tx/80ac798e22d27ae202e32a03c9dd7b7d4025d67826e88079f1c472d1515777e4) |
 | Ticket bought in USDC, organiser paid | [`8c3c6f…696e0`](https://stellar.expert/explorer/testnet/tx/8c3c6fa23f7df7b554b5adf487b51efd37a9aa23725c0f061a7e72f29b4696e0) |
+| Ticket bought with a passkey on a phone, fee paid by the sponsor (earlier deployment of the contract, `CC46SZ…UULLR`) | [`a67714…a947d`](https://stellar.expert/explorer/testnet/tx/a67714530639a00c58ff9b07f7ee1f6967f175bcf0fc8ccd39c01df6aa8a947d) |
 | Resale listed at $20 (face value $25) | [`55324b…cdaaf`](https://stellar.expert/explorer/testnet/tx/55324b8f29e4599ff504d0dfe3c5b101180a519aed581ed12cf30abaee1cdaaf) |
 | Resale at $30 rejected | Simulation fails with `Error(Contract, #9)` (`AboveFaceValue`), see test `resale_above_face_value_is_rejected` |
 | Contract upgraded in place (live QR added, state kept) | [`e33a0f…5bb08`](https://stellar.expert/explorer/testnet/tx/e33a0fd7006888a7559d90285249026818eae02141520fd373326115cfc5bb08) |
