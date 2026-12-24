@@ -14,15 +14,17 @@ export function formatUsdc(units: bigint): string {
 }
 
 export function formatDate(unixSeconds: bigint | number): string {
+  const date = new Date(Number(unixSeconds) * 1000);
   return new Intl.DateTimeFormat("en-NG", {
     weekday: "short",
     day: "numeric",
     month: "short",
+    year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
     hour: "numeric",
     minute: "2-digit",
     // Link previews render on a UTC server, so use Nigerian time there
     timeZone: typeof window === "undefined" ? "Africa/Lagos" : undefined,
-  }).format(new Date(Number(unixSeconds) * 1000));
+  }).format(date);
 }
 
 export function shortAddress(address: string): string {
