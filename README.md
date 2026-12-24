@@ -1,18 +1,20 @@
 # OrbitPass
 
-**Event tickets fans buy with Face ID. No wallet app, no seed phrase, no network fees, and no touts.**
+**Event tickets a screenshot can't fake. Fans buy with Face ID: no wallet app, no seed phrase, no network fees, and no touts.**
 
 OrbitPass is event ticketing on Stellar built for how events actually sell in Nigeria: a link shared on WhatsApp, a price in naira, and fans who will never install a crypto wallet. Fans pay in USDC with a passkey, OrbitPass sponsors the network fee, tickets live on-chain in the fan's own smart account, and resale is **capped at face value by the contract**.
 
-**Live demo: [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** · try an event: [orbitpass-jade.vercel.app/e/1](https://orbitpass-jade.vercel.app/e/1)
+**Live demo: [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** · browse events: [orbitpass-jade.vercel.app/discover](https://orbitpass-jade.vercel.app/discover)
 
 > Built for **Stellar Hacks: Full Orbit** (Dec 2026). Runs on **Stellar testnet**.
 
 <p>
-  <img src="docs/screenshots/01-landing.jpg" width="200" alt="Landing page">
+  <img src="docs/screenshots/00-home-laptop.jpg" width="820" alt="Home page with a gate demo: scan a live ticket or a screenshot of it">
+</p>
+<p>
   <img src="docs/screenshots/03-event-checkout.jpg" width="200" alt="Event page with Face ID checkout">
-  <img src="docs/screenshots/04-ticket.jpg" width="200" alt="Ticket with QR">
-  <img src="docs/screenshots/10-discover.jpg" width="200" alt="Discover events">
+  <img src="docs/screenshots/04-ticket.jpg" width="200" alt="Ticket with a live QR">
+  <img src="docs/screenshots/08-scanner.jpg" width="200" alt="Gate scanner letting a fan in">
 </p>
 
 ---
