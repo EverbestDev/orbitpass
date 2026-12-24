@@ -73,7 +73,7 @@ export function TxSheet({ tx, onClose, success }: { tx: TxState | null; onClose:
               {success}
               {tx.hash && (
                 <a href={explorerTx(tx.hash)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand-text underline underline-offset-4">
-                  View the transaction on Stellar Expert ↗
+                  View the transaction on Stellar Expert&nbsp;↗
                 </a>
               )}
               <button type="button" className="text-sm text-muted hover:text-ink" onClick={onClose}>

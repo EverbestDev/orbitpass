@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useAccount } from "./account-provider";
-import { SignOutButton } from "./sign-out-button";
 import { formatUsdc, shortAddress } from "@/lib/format";
 import { explorerContract } from "@/lib/config";
 import { InAppBrowserNotice } from "./in-app-browser-notice";
@@ -99,17 +98,16 @@ export function AccountChip() {
   const { address, balance, busy, topUp } = useAccount();
   if (!address) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-2xl bg-surface p-3 text-[13px] sm:gap-2 sm:text-sm">
       <a href={explorerContract(address)} className="font-semibold underline-offset-4 hover:underline">
         {shortAddress(address)}
       </a>
       <span className="rounded-full bg-bg px-2.5 py-1 font-bold">
         {balance === null ? "…" : `${formatUsdc(balance)} USDC`}
       </span>
-      <button className="rounded-full px-2.5 py-1 font-semibold text-volt hover:underline" disabled={busy} onClick={topUp}>
-        {busy ? "Working…" : "+ Get 100 test USDC"}
+      <button className="whitespace-nowrap rounded-full px-2 py-1 font-semibold text-volt hover:underline" disabled={busy} onClick={topUp}>
+        {busy ? "Working…" : "+ Test USDC"}
       </button>
-      <SignOutButton className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink md:hidden" />
     </div>
   );
 }

@@ -54,7 +54,7 @@ export default function Account() {
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
                 <CopyAddress address={address} />
                 <a href={explorerContract(address)} className="underline-offset-4 hover:text-white hover:underline">
-                  View on Stellar ↗
+                  View on Stellar&nbsp;↗
                 </a>
               </div>
             </div>

@@ -234,7 +234,7 @@ function ResultScreen({ verdict, onNext }: { verdict: Exclude<Verdict, { kind: "
             onClick={(e) => e.stopPropagation()}
             className="text-sm font-semibold underline underline-offset-4"
           >
-            View check-in on Stellar Expert ↗
+            View check-in on Stellar Expert&nbsp;↗
           </a>
         </>
       )}

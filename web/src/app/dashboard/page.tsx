@@ -35,10 +35,10 @@ function Overview() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Overview</h1>
-            <p className="mt-1 text-muted">Every number here is read live from the OrbitPass contract on Stellar.</p>
+            <p className="mt-1 text-muted">Your sales and check-ins, live from Stellar.</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/dashboard/events#new" className="btn btn-brand">New event</Link>
+            <Link href="/dashboard/events/new" className="btn btn-brand">New event</Link>
             <Link href="/dashboard/scan" className="btn btn-ink">Open scanner</Link>
           </div>
         </div>
@@ -70,7 +70,7 @@ function Overview() {
               <div className="mt-5 rounded-2xl bg-surface p-6 text-center">
                 <p className="font-display text-xl">No events yet</p>
                 <p className="mt-1 text-sm text-muted">Create one, share the link on WhatsApp, and sales show up here.</p>
-                <Link href="/dashboard/events#new" className="btn btn-ink mt-4">Create your first event</Link>
+                <Link href="/dashboard/events/new" className="btn btn-ink mt-4">Create your first event</Link>
               </div>
             )}
 
@@ -87,7 +87,7 @@ function Overview() {
                           {formatDate(event.starts_at)} · {event.active ? "On sale" : "Paused"}
                         </p>
                         <div className="mt-2 h-1.5 rounded-full bg-line">
-                          <div className="h-1.5 rounded-full bg-brand-deep" style={{ width: `${Math.max(pct, 2)}%` }} />
+                          <div className="h-1.5 rounded-full bg-brand-deep" style={{ width: event.sold ? `${Math.max(pct, 2)}%` : 0 }} />
                         </div>
                       </div>
                       <span className="shrink-0 text-sm font-bold">

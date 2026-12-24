@@ -212,7 +212,7 @@ export default function Home() {
             Your next event, sold out without the touts
           </h2>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/dashboard/events#new" className="btn btn-brand">
+            <Link href="/dashboard/events/new" className="btn btn-brand">
               Create an event <span aria-hidden>→</span>
             </Link>
             <Link href="/e/1" className="btn border border-white/20 text-white hover:bg-white/10">

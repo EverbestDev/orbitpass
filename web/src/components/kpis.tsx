@@ -11,9 +11,9 @@ export function Kpis({ items, className = "" }: { items: Kpi[] | null; className
       {items === null
         ? TONES.map((_, i) => <div key={i} className="shimmer h-28 rounded-3xl" />)
         : items.map((k, i) => (
-            <div key={k.label} className={`flex min-h-28 flex-col justify-between gap-3 rounded-3xl p-4 sm:p-5 ${TONES[i]}`}>
+            <div key={k.label} className={`rounded-3xl p-4 sm:p-5 ${TONES[i]}`}>
               <p className="text-sm font-semibold opacity-75">{k.label}</p>
-              <div>
+              <div className="mt-3">
                 <p className="font-display text-[clamp(22px,2.4vw,28px)] leading-none">{k.value}</p>
                 {k.note && <p className="mt-1.5 text-xs opacity-75">{k.note}</p>}
               </div>

@@ -58,7 +58,7 @@ export default function SignIn() {
         </p>
 
         <div className="mt-10 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 max-md:order-last">
             {roles.map((r) => (
               <Link key={r.href} href={r.href} className="card group flex flex-col gap-2 p-6 transition hover:-translate-y-0.5">
                 <p className="font-display text-2xl">{r.title}</p>
