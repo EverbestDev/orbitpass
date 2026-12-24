@@ -2,12 +2,21 @@
 
 import Link from "next/link";
 import { useOrganiser } from "@/components/organiser-data";
+import { OrganiserOnly } from "@/components/organiser-only";
 import { ActivityFeed } from "@/components/activity-feed";
 import { Naira } from "@/components/naira";
 import { EventArt } from "@/components/event-art";
 import { formatDate, formatUsdc } from "@/lib/format";
 
-export default function Overview() {
+export default function OverviewPage() {
+  return (
+    <OrganiserOnly>
+      <Overview />
+    </OrganiserOnly>
+  );
+}
+
+function Overview() {
   const { events } = useOrganiser();
   const list = events ?? [];
 
@@ -23,7 +32,7 @@ export default function Overview() {
       <div className="wrap flex flex-col gap-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-[clamp(36px,5vw,52px)] leading-[1.05]">Overview</h1>
+            <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Overview</h1>
             <p className="mt-1 text-muted">Every number here is read live from the OrbitPass contract on Stellar.</p>
           </div>
           <div className="flex gap-2">
@@ -117,7 +126,7 @@ function Tile({ label, value, note, tone }: { label: string; value: string; note
     <div className={`flex min-h-32 flex-col justify-between gap-3 rounded-3xl p-5 ${tone}`}>
       <p className="text-sm font-semibold opacity-75">{label}</p>
       <div>
-        <p className="font-display text-[clamp(28px,4vw,40px)] leading-none">{value}</p>
+        <p className="font-display text-[clamp(22px,2.4vw,28px)] leading-none">{value}</p>
         <p className="mt-1.5 text-xs opacity-75">{note}</p>
       </div>
     </div>

@@ -15,7 +15,7 @@ const tabs: Tab[] = [
 ];
 
 export default function OrganiserLayout({ children }: { children: ReactNode }) {
-  const { address, status } = useAccount();
+  const { address, status, runsEvents } = useAccount();
 
   if (status === "loading") {
     return (
@@ -42,7 +42,7 @@ export default function OrganiserLayout({ children }: { children: ReactNode }) {
 
   return (
     <OrganiserProvider address={address}>
-      <div className="band !pb-0">
+      <div className="band !pb-0 !pt-5">
         <div className="wrap flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-bold uppercase tracking-wider text-brand-text">Organiser</p>
@@ -50,12 +50,14 @@ export default function OrganiserLayout({ children }: { children: ReactNode }) {
               <AccountChip />
             </div>
           </div>
-          <Suspense>
-            <AppTabs tabs={tabs} label="Organiser menu" />
-          </Suspense>
         </div>
       </div>
-      {children}
+      <div className="flex flex-1 flex-col [&>section]:!pt-6">{children}</div>
+      {runsEvents && (
+        <Suspense>
+          <AppTabs tabs={tabs} label="Organiser menu" />
+        </Suspense>
+      )}
     </OrganiserProvider>
   );
 }

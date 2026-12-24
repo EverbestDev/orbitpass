@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
+import { OrganiserOnly } from "@/components/organiser-only";
 import { errorMessage, getEvent, getTicket, orbitpass, parseTicketQr, TicketStatus, type ScannedTicket } from "@/lib/orbitpass";
 import { shortAddress } from "@/lib/format";
 import { explorerTx } from "@/lib/config";
@@ -37,10 +38,19 @@ function signal(ok: boolean) {
 }
 
 export default function ScanPage() {
+  return (
+    <OrganiserOnly>
+      <GateScanner />
+    </OrganiserOnly>
+  );
+}
+
+function GateScanner() {
   const { address } = useAccount();
   const [verdict, setVerdict] = useState<Verdict>({ kind: "idle" });
   const [manual, setManual] = useState("");
   const [count, setCount] = useState(0);
+  const [cameraOff, setCameraOff] = useState(false);
 
   function bad(title: string, detail: string) {
     signal(false);
@@ -53,7 +63,7 @@ export default function ScanPage() {
       const ticket = await getTicket(ticketId);
       if (!ticket) return bad("Not a ticket", `No ticket #${ticketId} exists.`);
       const event = await getEvent(ticket.event_id);
-      if (!event || event.organizer !== address) return bad("Wrong event", "This ticket is for an event you don't run.");
+      if (!event || event.organizer !== address) return bad("Wrong event", `This ticket is for ${event?.name ?? "another event"}. Sign in with the pass that created that event to scan it.`);
       if (ticket.status === TicketStatus.Used) return bad("Already used", `Ticket #${ticketId} was checked in before.`);
       const passkey = await import("@/lib/passkey");
       const client = await orbitpass(passkey.simulationSource());
@@ -85,46 +95,70 @@ export default function ScanPage() {
 
   return (
     <section className="band">
-      <div className="wrap grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-[clamp(32px,4vw,44px)] leading-[1.05]">Gate scanner</h1>
-              <p className="mt-1 text-muted">Live QR codes are verified on-chain. Each ticket gets in once.</p>
-            </div>
-            <div className="shrink-0 rounded-2xl bg-brand-soft px-4 py-2 text-center">
-              <p className="font-display text-2xl leading-none">{count}</p>
-              <p className="text-[11px] font-semibold text-brand-text">checked in</p>
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-ink">
-            <Scanner onScan={(codes) => codes[0] && onCode(codes[0].rawValue)} paused={verdict.kind !== "idle"} formats={["qr_code"]} components={{ finder: false }} />
-            <div aria-hidden className="pointer-events-none absolute inset-[18%]">
-              {["left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl", "right-0 top-0 border-r-4 border-t-4 rounded-tr-2xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-2xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-2xl"].map((c) => (
-                <span key={c} className={`absolute size-10 border-brand ${c}`} />
-              ))}
-            </div>
-          </div>
-          <form
-            className="flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (/^\d+$/.test(manual)) checkIn({ ticketId: BigInt(manual) });
-            }}
-          >
-            <label htmlFor="manual" className="sr-only">Ticket number</label>
-            <input id="manual" className="field" inputMode="numeric" placeholder="Or type a ticket number" value={manual} onChange={(e) => setManual(e.target.value)} />
-            <button className="btn btn-ink">Check</button>
-          </form>
+      <div className="wrap flex flex-col gap-5">
+        <div>
+          <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Gate scanner</h1>
+          <p className="mt-1 text-muted">Point the camera at a ticket. Each one gets in once.</p>
         </div>
 
-        <div className="hidden flex-col justify-center gap-4 rounded-3xl bg-surface p-8 md:flex">
-          <p className="font-display text-4xl">Ready</p>
-          <p className="text-muted">Point the camera at a ticket QR. The whole screen turns green or red so the gate can see it from a distance.</p>
-          <ul className="flex flex-col gap-2 text-sm">
-            <li><span className="font-semibold">Live QR:</span> the contract checks the phone&apos;s signature and rejects codes older than 60 seconds.</li>
-            <li><span className="font-semibold">Used tickets</span> and tickets for other events are refused.</li>
-          </ul>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="relative aspect-square overflow-hidden rounded-3xl bg-ink sm:aspect-[4/3] sm:max-h-[62dvh] sm:w-full lg:max-h-none lg:h-[min(62dvh,560px)] lg:aspect-auto">
+            <Scanner
+              onScan={(codes) => codes[0] && onCode(codes[0].rawValue)}
+              onError={() => setCameraOff(true)}
+              paused={verdict.kind !== "idle"}
+              formats={["qr_code"]}
+              components={{ finder: false }}
+              styles={{ container: { width: "100%", height: "100%", aspectRatio: "auto" }, video: { objectFit: "cover" } }}
+            />
+            {cameraOff ? (
+              <div className="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-bg">
+                <div>
+                  <p className="font-display text-2xl">Camera is off</p>
+                  <p className="mx-auto mt-2 max-w-[34ch] text-sm text-white/70">
+                    Allow the camera for this site in your browser, then reload. You can still type a ticket number.
+                  </p>
+                  <button type="button" className="btn btn-brand mt-5" onClick={() => window.location.reload()}>
+                    Reload
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div aria-hidden className="pointer-events-none absolute inset-0 m-auto aspect-square h-[62%]">
+                  {["left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl", "right-0 top-0 border-r-4 border-t-4 rounded-tr-2xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-2xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-2xl"].map((c) => (
+                    <span key={c} className={`absolute size-10 border-brand ${c}`} />
+                  ))}
+                </div>
+                <p className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-ink/70 px-3.5 py-1.5 text-sm font-semibold text-bg">
+                  Ready to scan
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between rounded-3xl bg-brand-soft p-5 lg:flex-col lg:items-start lg:gap-3">
+              <p className="text-sm font-semibold text-brand-text">Checked in this session</p>
+              <p className="font-display text-4xl leading-none lg:text-6xl">{count}</p>
+            </div>
+            <form
+              className="card flex flex-col gap-3 p-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (/^\d+$/.test(manual)) checkIn({ ticketId: BigInt(manual) });
+              }}
+            >
+              <label htmlFor="manual" className="font-semibold">
+                Can&apos;t scan it?
+              </label>
+              <input id="manual" className="field" inputMode="numeric" placeholder="Ticket number" value={manual} onChange={(e) => setManual(e.target.value)} />
+              <button className="btn btn-ink" disabled={!/^\d+$/.test(manual)}>
+                Check in
+              </button>
+            </form>
+            <p className="px-1 text-sm text-muted">Live QR codes change every 10 seconds, so a screenshot is refused after a minute.</p>
+          </div>
         </div>
       </div>
 
@@ -141,13 +175,17 @@ function ResultScreen({ verdict, onNext }: { verdict: Exclude<Verdict, { kind: "
     <div
       role="alertdialog"
       aria-live="assertive"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 p-8 text-center text-white transition-colors ${tone}`}
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 p-4 backdrop-blur-sm"
       onClick={() => settled && onNext()}
     >
+      <div
+        className={`pop flex w-full max-w-[420px] flex-col items-center gap-4 rounded-[28px] p-7 text-center text-white shadow-2xl transition-colors ${tone}`}
+        onClick={(e) => e.stopPropagation()}
+      >
       {verdict.kind === "checking" && (
         <>
-          <span className="size-20 animate-spin rounded-full border-[6px] border-white/20 border-t-brand" />
-          <p className="font-display text-4xl">Verifying on Stellar…</p>
+          <span className="size-16 animate-spin rounded-full border-[6px] border-white/20 border-t-brand" />
+          <p className="font-display text-3xl">Verifying on Stellar…</p>
           <p className="text-white/70">
             Ticket #{verdict.ticketId.toString()} · {verdict.live ? "checking the live QR signature" : "checking the ticket"}
           </p>
@@ -155,13 +193,13 @@ function ResultScreen({ verdict, onNext }: { verdict: Exclude<Verdict, { kind: "
       )}
       {verdict.kind === "ok" && (
         <>
-          <span className="pop grid size-32 place-items-center rounded-full bg-white text-ok">
-            <svg viewBox="0 0 24 24" className="size-20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+          <span className="grid size-20 place-items-center rounded-full bg-white text-ok">
+            <svg viewBox="0 0 24 24" className="size-12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
               <path d="M5 12l5 5L20 7" />
             </svg>
           </span>
-          <p className="font-display text-[clamp(48px,12vw,96px)] leading-none">Let them in</p>
-          <p className="text-xl">
+          <p className="font-display text-[clamp(26px,7vw,32px)] leading-none">Let them in</p>
+          <p className="text-lg">
             Ticket #{verdict.ticketId.toString()} · {verdict.event}
           </p>
           <p className="text-white/85">
@@ -180,20 +218,21 @@ function ResultScreen({ verdict, onNext }: { verdict: Exclude<Verdict, { kind: "
       )}
       {verdict.kind === "bad" && (
         <>
-          <span className="pop grid size-32 place-items-center rounded-full bg-white text-bad">
-            <svg viewBox="0 0 24 24" className="size-20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+          <span className="grid size-20 place-items-center rounded-full bg-white text-bad">
+            <svg viewBox="0 0 24 24" className="size-12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </span>
-          <p className="font-display text-[clamp(44px,11vw,88px)] leading-none">{verdict.title}</p>
-          <p className="max-w-[36ch] text-xl">{verdict.detail}</p>
+          <p className="font-display text-[clamp(26px,7vw,32px)] leading-none">{verdict.title}</p>
+          <p className="max-w-[36ch]">{verdict.detail}</p>
         </>
       )}
       {settled && (
-        <button className="btn mt-4 !min-h-[60px] min-w-[220px] bg-white text-lg text-[#121212]" onClick={onNext}>
+        <button className="btn mt-2 !min-h-[52px] w-full bg-white text-[#121212]" onClick={onNext}>
           Scan next
         </button>
       )}
+      </div>
     </div>
   );
 }
