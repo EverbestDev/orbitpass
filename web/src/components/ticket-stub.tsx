@@ -8,7 +8,8 @@ type Props = {
   ticketNo: string;
   holder: string;
   qrValue: string;
-  status?: "valid" | "used" | "listed";
+  status?: "valid" | "used" | "listed" | "old";
+  note?: string;
   eventId?: number | bigint;
   live?: { secondsLeft: number; period: number };
   tilt?: boolean;
@@ -20,6 +21,7 @@ const STATUS = {
   valid: { label: "Valid", cls: "bg-ok text-white" },
   used: { label: "Checked in", cls: "bg-[#111827] text-white" },
   listed: { label: "Listed for resale", cls: "bg-volt text-white" },
+  old: { label: "Screenshot", cls: "bg-[#e5e7eb] text-[#111827]" },
 };
 
 export function TicketStub({
@@ -30,6 +32,7 @@ export function TicketStub({
   holder,
   qrValue,
   status = "valid",
+  note,
   eventId,
   live,
   tilt = true,
@@ -40,7 +43,7 @@ export function TicketStub({
   const big = qrSize > 140;
   return (
     <div
-      className={`relative w-full max-w-[420px] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${tilt ? "rotate-[-2deg]" : ""} ${className}`}
+      className={`@container relative w-full max-w-[420px] drop-shadow-[0_24px_40px_rgba(17,24,39,0.22)] ${tilt ? "rotate-[-2deg]" : ""} ${className}`}
     >
       <div className="overflow-hidden rounded-[28px] bg-white text-[#111827]">
         <div className="relative px-6 pb-5 pt-6 text-white">
@@ -61,7 +64,7 @@ export function TicketStub({
                   Live
                 </span>
               ) : (
-                <span>Admit one</span>
+                <span className="text-white">Admit one</span>
               )}
             </div>
             <h3 className="mt-3 font-display text-[clamp(20px,3vw,26px)] leading-[1.08] break-words [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
@@ -82,17 +85,17 @@ export function TicketStub({
           <span aria-hidden className="absolute -right-[38px] -top-[15px] size-7 rounded-full bg-[var(--notch,var(--bg))]" />
         </div>
 
-        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center max-sm:flex-col max-sm:text-center"}`}>
+        <div className={`flex gap-5 px-6 py-5 ${big ? "flex-col items-center text-center" : "items-center @max-[340px]:flex-col @max-[340px]:text-center"}`}>
           <div className="relative shrink-0">
             {live && <CountdownRing size={qrSize + 28} fraction={live.secondsLeft / live.period} />}
-            <div className={`rounded-2xl bg-white p-2 ring-1 ring-black/10 ${live ? "m-[14px] transition-opacity" : ""} ${status === "used" ? "opacity-30" : ""}`}>
+            <div className={`rounded-2xl bg-white p-2 ring-1 ring-black/10 ${live || status === "old" ? "m-[14px] transition-opacity" : ""} ${status === "used" ? "opacity-30" : status === "old" ? "opacity-60" : ""}`}>
               <QRCodeSVG value={qrValue} size={qrSize} level="M" />
             </div>
           </div>
-          <div className={`flex flex-col gap-2 ${big ? "items-center" : "max-sm:items-center"}`}>
+          <div className={`flex flex-col gap-2 ${big ? "items-center" : "@max-[340px]:items-center"}`}>
             <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
             <p className="text-xs leading-snug text-[#6b7280]">
-              {live
+              {note ? note : live
                 ? `New code in ${live.secondsLeft}s. Screenshots stop working within a minute.`
                 : "Recorded on Stellar. Resale can never exceed face value."}
             </p>
