@@ -22,7 +22,7 @@ export function SiteHeader() {
         </Suspense>
         <div className="flex items-center justify-end gap-2 sm:gap-3">
           <HeaderAccount />
-          <Link href="/dashboard/events#new" className="btn btn-brand hidden !min-h-[40px] !px-3.5 !text-[13px] lg:inline-flex">
+          <Link href="/dashboard/events/new" className="btn btn-brand hidden !min-h-[40px] !px-3.5 !text-[13px] lg:inline-flex">
             Create event <span aria-hidden>→</span>
           </Link>
         </div>

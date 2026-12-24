@@ -44,7 +44,7 @@ export function EventDetail({ id }: { id: number }) {
           <Link href="/dashboard/scan" className="btn btn-ink !min-h-[44px] text-sm">Scan tickets</Link>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <EventRow row={row} onChanged={reload} />
 
           <div className="card p-5">

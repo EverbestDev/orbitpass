@@ -36,7 +36,7 @@ export function SiteMenu() {
           <PassIdentity onNavigate={close} />
           <NavLinks onNavigate={close} />
           <div className="mt-auto flex flex-col gap-3">
-            <Link href="/dashboard/events#new" className="btn btn-brand" onClick={close}>
+            <Link href="/dashboard/events/new" className="btn btn-brand" onClick={close}>
               Create event
             </Link>
             {status === "ready" ? (

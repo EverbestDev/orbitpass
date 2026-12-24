@@ -82,7 +82,7 @@ function Sidebar() {
 
         <div className="mt-auto flex shrink-0 flex-col gap-2">
           <Link
-            href="/dashboard/events#new"
+            href="/dashboard/events/new"
             aria-label="Create event"
             data-tip="Create event"
             className={`btn btn-brand !min-h-[44px] text-sm ${collapsed ? "w-11 !px-0" : ""}`}

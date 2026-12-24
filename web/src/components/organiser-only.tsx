@@ -23,7 +23,7 @@ export function OrganiserOnly({ children }: { children: ReactNode }) {
           <p className="mb-6 mt-2 text-muted">
             The dashboard, scanner and activity open once this pass has an event. Already made one? Sign out, then sign in with the pass you used to create it.
           </p>
-          <Link href="/dashboard/events#new" className="btn btn-brand">
+          <Link href="/dashboard/events/new" className="btn btn-brand">
             Create an event
           </Link>
         </div>

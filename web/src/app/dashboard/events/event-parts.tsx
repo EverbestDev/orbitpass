@@ -4,16 +4,14 @@ import Link from "next/link";
 import type { contract } from "@stellar/stellar-sdk";
 import { useState } from "react";
 import { useAccount } from "@/components/account-provider";
-import { FingerprintIcon } from "@/components/passkey-panel";
-import { errorMessage, UserError } from "@/lib/errors";
-import { orbitpass, returnValue, type OrbitEvent } from "@/lib/orbitpass";
+import { errorMessage } from "@/lib/errors";
+import { orbitpass, type OrbitEvent } from "@/lib/orbitpass";
 import type { OrgEvent } from "@/components/organiser-data";
-import { formatDate, formatUsdc, toUnits } from "@/lib/format";
-import { Naira, useNgnRate } from "@/components/naira";
+import { formatDate, formatUsdc } from "@/lib/format";
+import { Naira } from "@/components/naira";
 import { EventArt } from "@/components/event-art";
 import { CoverPicker } from "@/components/cover-picker";
 import { coverSaved, coversOn, coverVersion } from "@/lib/cover";
-import { TxSheet, useTx } from "@/components/tx-sheet";
 
 export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; onChanged: () => void; manage?: boolean }) {
   const { id, event, checkedIn } = row;
@@ -47,7 +45,7 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
     <article className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-4">
-          <EventArt id={id} name={event.name} className="hidden size-16 shrink-0 rounded-2xl sm:block" showInitials={false} />
+          <EventArt id={id} name={event.name} className="size-14 shrink-0 rounded-2xl sm:size-16" showInitials={false} />
           <div className="min-w-0">
           <span
             className={`mb-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${event.active ? "bg-brand text-ink" : "bg-surface text-muted"}`}
@@ -56,13 +54,13 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
           </span>
           <h3 className="text-xl font-bold">{event.name}</h3>
           <p className="text-sm text-muted">
-            {event.venue} · {formatDate(event.starts_at)} · {formatUsdc(event.price)} <Naira units={event.price} />
+            {event.venue} · {formatDate(event.starts_at)}
+          </p>
+          <p className="text-sm text-muted">
+            {formatUsdc(event.price)} <Naira units={event.price} /> per ticket
           </p>
           </div>
         </div>
-        <Link href={manage ? `/dashboard/events/${id}` : `/e/${id}`} className="btn btn-ghost !min-h-[40px] text-sm">
-          {manage ? "Manage" : "Open page"}
-        </Link>
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-3">
@@ -74,13 +72,16 @@ export function EventRow({ row, onChanged, manage = false }: { row: OrgEvent; on
         <Stat label="Checked in" value={`${checkedIn}`} />
       </div>
       <div className="mt-4 h-3 rounded-full bg-line" aria-label={`${soldPct}% sold`}>
-        <div className="h-3 rounded-full bg-brand" style={{ width: `${Math.max(soldPct, 2)}%` }} />
+        <div className="h-3 rounded-full bg-brand" style={{ width: event.sold ? `${Math.max(soldPct, 2)}%` : 0 }} />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        <a className="btn btn-brand !min-h-[40px] text-sm" href={`https://wa.me/?text=${encodeURIComponent(share)}`}>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <a className="btn btn-brand col-span-2 !min-h-[40px] text-sm" href={`https://wa.me/?text=${encodeURIComponent(share)}`}>
           Share on WhatsApp
         </a>
+        <Link href={manage ? `/dashboard/events/${id}` : `/e/${id}`} className="btn btn-ghost !min-h-[40px] text-sm">
+          {manage ? "Manage" : "Open page"}
+        </Link>
         <button
           className="btn btn-ghost !min-h-[40px] text-sm"
           onClick={async () => {
@@ -159,7 +160,7 @@ function EditEvent({
         <input id={`edit-name-${event.name}`} className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
       <VenueAndDetails id={`edit-${id}`} venue={venue} details={details} onVenue={setVenue} onDetails={setDetails} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3">
         <Field id={`edit-cap-${event.name}`} label={`Capacity (min ${event.sold})`}>
           <input id={`edit-cap-${event.name}`} className="field" type="number" min={Math.max(event.sold, 1)} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
         </Field>
@@ -190,146 +191,7 @@ export function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function CreateEvent({ onCreated }: { onCreated: () => void }) {
-  const { address } = useAccount();
-  const [form, setForm] = useState(() => ({
-    name: new URLSearchParams(window.location.search).get("name") ?? "",
-    venue: "",
-    details: "",
-    price: "15000",
-    capacity: "100",
-    date: "",
-  }));
-  const [currency, setCurrency] = useState<"NGN" | "USDC">("NGN");
-  const rate = useNgnRate();
-  const usdcPrice =
-    currency === "USDC" ? form.price : rate && Number(form.price) > 0 ? (Number(form.price) / rate).toFixed(2) : "";
-  const { tx, start, step, fail, close } = useTx();
-  const [cover, setCover] = useState<string | null>(null);
-  const [done, setDone] = useState<{ id: number; name: string; hash: string; coverMissing: boolean } | null>(null);
-
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm({ ...form, [k]: e.target.value });
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!address || tx) return;
-    start("Creating your event", "Checking the details");
-    try {
-      const startsAt = Math.floor(new Date(form.date).getTime() / 1000);
-      if (!Number.isFinite(startsAt) || startsAt * 1000 <= Date.now()) throw new UserError("That date has already passed. Pick a later one.");
-      if (currency === "NGN" && !rate) throw new UserError("Today's naira rate is still loading. Try again in a moment, or switch the price to dollars.");
-      if (!usdcPrice || Number(usdcPrice) <= 0) throw new UserError("Enter a price above zero.");
-      const passkey = await import("@/lib/passkey");
-      const client = await orbitpass(passkey.simulationSource());
-      const assembled = await client.create_event({
-        organizer: address,
-        name: form.name.trim(),
-        venue: form.venue.trim(),
-        details: form.details.trim(),
-        price: toUnits(usdcPrice),
-        capacity: Number(form.capacity),
-        starts_at: BigInt(startsAt),
-      });
-      step("sign");
-      const hash = await passkey.submitWithCover(assembled, cover, () => step("chain"));
-      const id = await returnValue<number>(hash);
-      const coverMissing = !!cover && !(await coverSaved(Number(id)).catch(() => false));
-      coverVersion.bump();
-      setCover(null);
-      setDone({ id: Number(id), name: form.name.trim(), hash, coverMissing });
-      step("done", { hash });
-      onCreated();
-    } catch (err) {
-      fail(errorMessage(err));
-    }
-  }
-
-  return (
-    <form id="new" onSubmit={submit} className="flex flex-col gap-4 card p-5 sm:p-6">
-      <h2 className="font-display text-3xl">New event</h2>
-      <Field id="ev-name" label="Event name">
-        <input id="ev-name" className="field" required maxLength={60} placeholder="Ijebu Tech Meetup" value={form.name} onChange={set("name")} />
-      </Field>
-      <VenueAndDetails
-        id="ev"
-        venue={form.venue}
-        details={form.details}
-        onVenue={(venue) => setForm({ ...form, venue })}
-        onDetails={(details) => setForm({ ...form, details })}
-      />
-      <div className="grid grid-cols-2 gap-3">
-        <Field id="ev-price" label={currency === "NGN" ? "Price (₦)" : "Price (USDC)"}>
-          <div className="relative">
-            <input id="ev-price" className="field !pe-24" required inputMode="decimal" pattern="\d+(\.\d{1,2})?" value={form.price} onChange={set("price")} />
-            <div className="absolute inset-y-1.5 end-1.5 flex rounded-xl bg-surface p-0.5 text-xs font-semibold" role="group" aria-label="Currency">
-              {(["NGN", "USDC"] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={currency === c}
-                  onClick={() => {
-                    if (c === currency) return;
-                    const converted = c === "USDC" ? usdcPrice : rate ? String(Math.round(Number(form.price) * rate)) : form.price;
-                    setCurrency(c);
-                    setForm({ ...form, price: converted || form.price });
-                  }}
-                  className={`rounded-lg px-2 ${currency === c ? "bg-bg shadow-sm" : "text-muted"}`}
-                >
-                  {c === "NGN" ? "₦" : "$"}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Field>
-        <Field id="ev-cap" label="Capacity">
-          <input id="ev-cap" className="field" required type="number" min={1} max={100000} value={form.capacity} onChange={set("capacity")} />
-        </Field>
-      </div>
-      {currency === "NGN" && (
-        <p className="-mt-2 text-sm text-muted">
-          {usdcPrice ? `Fans pay $${usdcPrice} USDC at today's rate` : "Loading today's naira rate…"}
-        </p>
-      )}
-      <Field id="ev-date" label="Starts">
-        <input id="ev-date" className="field" required type="datetime-local" value={form.date} onChange={set("date")} />
-      </Field>
-      {coversOn && <CoverPicker id="ev-cover" value={cover} onChange={setCover} />}
-      <button className="btn btn-ink" disabled={!!tx}>
-        <FingerprintIcon />
-        Create event
-      </button>
-      <TxSheet
-        tx={tx}
-        onClose={close}
-        success={
-          done && (
-            <>
-              <EventArt id={done.id} name={done.name} className="h-32 w-full rounded-2xl" />
-              <p className="font-display text-3xl">Your event is live</p>
-              <p className="text-muted">{done.name} is on Stellar. Share the link and sales show up on your dashboard.</p>
-              {done.coverMissing && <p className="text-sm font-semibold text-bad">The picture didn&apos;t save. Open Manage and add it with Edit.</p>}
-              <div className="mt-2 grid w-full gap-2">
-                <a
-                  className="btn btn-brand"
-                  href={`https://wa.me/?text=${encodeURIComponent(`🎟️ ${done.name} · tickets on OrbitPass: ${window.location.origin}/e/${done.id}`)}`}
-                >
-                  Share on WhatsApp
-                </a>
-                <div className="grid grid-cols-2 gap-2">
-                  <Link className="btn btn-ghost" href={`/e/${done.id}`}>Event page</Link>
-                  <Link className="btn btn-ghost" href={`/dashboard/events/${done.id}`}>Manage</Link>
-                </div>
-              </div>
-            </>
-          )
-        }
-      />
-    </form>
-  );
-}
-
-function VenueAndDetails({
+export function VenueAndDetails({
   id,
   venue,
   details,
