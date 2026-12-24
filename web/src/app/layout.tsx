@@ -4,6 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AccountProvider } from "@/components/account-provider";
+import { WelcomePill } from "@/components/welcome-pill";
 import "./globals.css";
 
 const poppins = Poppins({ variable: "--font-poppins", weight: ["400", "500", "600", "700", "800"], subsets: ["latin"] });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className="flex flex-1 flex-col">{children}</main>
             <SiteFooter />
           </AppShell>
+          <WelcomePill />
         </AccountProvider>
       </body>
     </html>

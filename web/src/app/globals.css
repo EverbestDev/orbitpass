@@ -305,3 +305,26 @@
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 }
+
+@keyframes welcome {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  8%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.welcome-pill {
+  animation: welcome 4.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-pill {
+    animation: none;
+  }
+}
