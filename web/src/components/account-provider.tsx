@@ -1,14 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { getUsdcBalance, errorMessage } from "@/lib/orbitpass";
+import { getUsdcBalance, errorMessage, listEvents } from "@/lib/orbitpass";
 
 type Status = "loading" | "signed-out" | "ready";
 
 type AccountState = {
   address: string | null;
+  name: string | null;
   status: Status;
   balance: bigint | null;
+  runsEvents: boolean;
+  setRunsEvents: (owner: string, value: boolean) => void;
   busy: boolean;
   error: string | null;
   signIn: () => Promise<void>;
@@ -26,6 +29,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [balance, setBalance] = useState<bigint | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [organiser, setOrganiser] = useState<{ owner: string; value: boolean } | null>(null);
+  const setRunsEvents = useCallback((owner: string, value: boolean) => setOrganiser({ owner, value }), []);
+
+  const [pass, setPass] = useState<{ owner: string; name: string | null } | null>(null);
 
   const refreshBalance = useCallback(async () => {
     if (address) setBalance(await getUsdcBalance(address));
@@ -50,10 +58,17 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (!address) return;
     let active = true;
     getUsdcBalance(address).then((b) => active && setBalance(b));
+    import("@/lib/passkey")
+      .then((p) => p.passName(address))
+      .then((name) => active && setPass({ owner: address, name }))
+      .catch(() => {});
+    listEvents()
+      .then((all) => active && setRunsEvents(address, all.some((e) => e.event.organizer === address)))
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [address]);
+  }, [address, setRunsEvents]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -69,8 +84,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const value: AccountState = {
     address,
+    name: pass?.owner === address ? pass.name : null,
     status,
     balance,
+    runsEvents: organiser?.owner === address && organiser.value,
+    setRunsEvents,
     busy,
     error,
     refreshBalance,

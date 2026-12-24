@@ -66,8 +66,10 @@ export function PasskeyPanel({ purpose, returning = false }: { purpose: string; 
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
+            maxLength={40}
+            required
           />
-          <button className="btn btn-brand" disabled={busy} onClick={() => create(name)}>
+          <button className="btn btn-brand" disabled={busy || !name.trim()} onClick={() => create(name.trim())}>
             <FingerprintIcon />
             {busy ? "Confirm on your phone…" : "Continue"}
           </button>
@@ -107,7 +109,7 @@ export function AccountChip() {
       <button className="rounded-full px-2.5 py-1 font-semibold text-volt hover:underline" disabled={busy} onClick={topUp}>
         {busy ? "Working…" : "+ Get 100 test USDC"}
       </button>
-      <SignOutButton className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink" />
+      <SignOutButton className="ms-auto rounded-full px-2.5 py-1 text-muted hover:text-ink md:hidden" />
     </div>
   );
 }

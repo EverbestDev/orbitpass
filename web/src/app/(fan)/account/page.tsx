@@ -9,7 +9,7 @@ import { explorerContract } from "@/lib/config";
 import { formatUsdc, shortAddress } from "@/lib/format";
 
 export default function Account() {
-  const { address, status, balance, busy, topUp } = useAccount();
+  const { address, name, status, balance, busy, topUp } = useAccount();
 
   if (status !== "ready" || !address) {
     return (
@@ -27,13 +27,14 @@ export default function Account() {
     <section className="band">
       <div className="wrap grid max-w-[920px] gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
-          <h1 className="font-display text-[clamp(36px,5vw,52px)] leading-[1.05]">Account</h1>
+          <h1 className="font-display text-[clamp(24px,2.6vw,30px)] leading-[1.05]">Account</h1>
 
           <div className="rounded-3xl bg-ink p-6 text-bg">
             <div className="flex items-center gap-2 text-sm text-[#b6f04a]">
               <FingerprintIcon className="size-4" />
               Passkey pass
             </div>
+            <p className="mt-2 break-words font-display text-3xl">{name ?? "My pass"}</p>
             <p className="mt-6 text-sm opacity-70">Balance</p>
             <p className="font-display text-5xl leading-none">{balance === null ? "…" : formatUsdc(balance)}</p>
             {balance !== null && <Naira units={balance} className="mt-1 block text-sm opacity-70" />}
