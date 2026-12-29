@@ -4,7 +4,7 @@
 
 OrbitPass is event ticketing on Stellar built for how events actually sell in Nigeria: a link shared on WhatsApp, a price in naira, and fans who will never install a crypto wallet. Fans pay in USDC with a passkey, OrbitPass sponsors the network fee, tickets live on-chain in the fan's own smart account, and resale is **capped at face value by the contract**.
 
-**Live demo: [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** · browse events: [orbitpass-jade.vercel.app/discover](https://orbitpass-jade.vercel.app/discover)
+**Live demo: [orbitpass-jade.vercel.app](https://orbitpass-jade.vercel.app)** · try an event: [orbitpass-jade.vercel.app/e/1](https://orbitpass-jade.vercel.app/e/1)
 
 > Built for **Stellar Hacks: Full Orbit** (Dec 2026). Runs on **Stellar testnet**.
 
@@ -61,11 +61,20 @@ Fan's phone (passkey) ──signs──▶ OrbitPass /api/relay ──pays fee, 
 | Contract upgrade (`update_current_contract`) | Admin-only `upgrade`; the live QR feature shipped this way with all events and tickets kept |
 
 ## On-chain proof (testnet)
-The app now uses a fresh deployment that adds a venue and details to each event. The transactions below ran on the [earlier deployment](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO), which has the same purchase, resale and check-in rules.
+A full run on the live app with a real phone and laptop, 29 December 2026. Every fee was paid by the sponsor account.
+
+| Step | Transaction |
+|---|---|
+| OrbitPass contract | [`CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO`](https://stellar.expert/explorer/testnet/contract/CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO) |
+| Organiser creates an event with a passkey | [`6ce6f6…0a431`](https://stellar.expert/explorer/testnet/tx/6ce6f6e905dd0fdfbc9755a1d82b59344780a1c0875bb379d2763f275a40a431) |
+| Fan buys a ticket on a phone with Face ID, organiser paid in USDC | [`89b4cd…66541`](https://stellar.expert/explorer/testnet/tx/89b4cd9deeacd144aec11ac74fce57258116f96efc66f974b034d44d8b166541) |
+| Fan turns on live QR (`set_gate_key`) | [`d0bc8f…db7fd`](https://stellar.expert/explorer/testnet/tx/d0bc8f64d00be77c339a973211b4b6a5cc234098dde68cf0be5d3f88741db7fd) |
+| Gate scans the live QR, signature checked by the contract (`check_in_signed`) | [`f14546…83b1d`](https://stellar.expert/explorer/testnet/tx/f14546db8cae70d12e7eeb4b65da6c22b02440267eefba582c345f4f27b83b1d) |
+
+These ran on the [earlier deployment](https://stellar.expert/explorer/testnet/contract/CDDMQI4I37T5ZMGGR7OFI5K47EECCWXEG2TM2NNQM4XYDWDYFQPD52RO), which has the same purchase, resale and check-in rules:
 
 | Item | Link |
 |---|---|
-| OrbitPass contract | [`CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO`](https://stellar.expert/explorer/testnet/contract/CBLYBUF2SYADZHJRLQ27WHXMS2QIWQVZQAIVVW5VBTIXCP4ZANO3PERO) |
 | Event created | [`956994…effaa`](https://stellar.expert/explorer/testnet/tx/956994647395d081794079c27783934e9263d34fdd7a5d3adad221762eaeffaa) |
 | Event created from a passkey smart account, fee paid by the sponsor | [`80ac79…777e4`](https://stellar.expert/explorer/testnet/tx/80ac798e22d27ae202e32a03c9dd7b7d4025d67826e88079f1c472d1515777e4) |
 | Ticket bought in USDC, organiser paid | [`8c3c6f…696e0`](https://stellar.expert/explorer/testnet/tx/8c3c6fa23f7df7b554b5adf487b51efd37a9aa23725c0f061a7e72f29b4696e0) |
@@ -154,7 +163,7 @@ web/src/lib/                Contract client, passkey kit setup, activity reader
 | Feature | Status |
 |---|---|
 | Contract: events, purchase, check-in, capped resale, sales toggle, edits, upgrade, live QR; 19 tests | Working |
-| Live, screenshot-proof QR verified on-chain | Working in tests and on testnet; phone test pending |
+| Live, screenshot-proof QR verified on-chain | Working (tested with a real phone at a laptop scanner) |
 | Face ID sign-up and purchase with sponsored fees | Working (tested on a phone) |
 | Naira prices (live USD to NGN rate) | Working (display and organiser input; on-chain price is USDC) |
 | WhatsApp link preview card | Working (generated per event) |
